@@ -46,7 +46,6 @@
       overscroll-behavior-x: none;
     }
 
-    /* Ventana principal de cristal (estilo VisionOS) */
     .glass-shell {
       background: linear-gradient(160deg, rgba(46, 41, 38, 0.62) 0%, rgba(26, 23, 22, 0.66) 100%);
       backdrop-filter: blur(30px) saturate(145%);
@@ -57,7 +56,6 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
-    /* Barra flotante (dock lateral e inferior) */
     .glass-dock {
       background: rgba(34, 30, 28, 0.62);
       backdrop-filter: blur(26px) saturate(140%);
@@ -66,7 +64,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    /* Tarjeta de cristal con elevación suave al hover */
     .glass-card {
       background: var(--glass-card);
       backdrop-filter: blur(20px) saturate(135%);
@@ -117,11 +114,11 @@
       background: rgba(14, 12, 11, 0.78);
     }
 
-    /* Resplandores radiales de tarjeta */
     .glow-emerald { background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.34), rgba(20, 18, 17, 0.65) 68%); }
     .glow-blue    { background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.34), rgba(20, 18, 17, 0.65) 68%); }
     .glow-purple  { background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.36), rgba(20, 18, 17, 0.65) 68%); }
     .glow-amber   { background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.34), rgba(20, 18, 17, 0.65) 68%); }
+    .glow-cyan    { background: radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.28), rgba(20, 18, 17, 0.68) 68%); }
     .glow-crimson { background: radial-gradient(circle at 75% 18%, rgba(225, 29, 72, 0.42), rgba(76, 18, 38, 0.34) 44%, rgba(20, 18, 17, 0.78) 85%); }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -145,7 +142,7 @@
         class="dock-btn w-10 h-10 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
       </button>
-      <button onclick="setTab('stock')" id="dock-stock" title="Stock"
+      <button onclick="setTab('stock')" id="dock-stock" title="Stock y Relleno"
         class="dock-btn w-10 h-10 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition">
         <i data-lucide="package" class="w-4 h-4"></i>
       </button>
@@ -161,7 +158,7 @@
 
       <div class="w-6 h-px bg-white/15 my-1"></div>
 
-      <button onclick="openProductModal()" title="Añadir stock"
+      <button onclick="openProductModal()" title="Añadir prenda"
         class="w-10 h-10 rounded-full bg-white/10 hover:bg-white hover:text-zinc-950 text-white flex items-center justify-center transition">
         <i data-lucide="plus" class="w-4 h-4"></i>
       </button>
@@ -171,12 +168,11 @@
       </button>
     </aside>
 
-    <!-- VENTANA PRINCIPAL DE CRISTAL (min-w-0 + overflow-hidden bloquean el movimiento lateral) -->
+    <!-- VENTANA PRINCIPAL DE CRISTAL -->
     <div class="glass-shell flex-1 min-w-0 w-full overflow-hidden rounded-[28px] sm:rounded-[34px] p-4 sm:p-6 lg:p-7 min-h-[88vh] space-y-6">
 
       <!-- BARRA SUPERIOR -->
       <header class="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
-        <!-- Izquierda: Marca + Buscador -->
         <div class="flex items-center gap-3 flex-1 min-w-0">
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-extrabold tracking-tight text-sm sm:text-base text-white">ARCHIVE <span class="text-white/50">01</span></span>
@@ -188,17 +184,15 @@
           </div>
         </div>
 
-        <!-- Centro: Píldoras de navegación -->
         <nav class="hidden md:flex items-center gap-1 glass-pill rounded-full p-1 shrink-0">
           <button onclick="setTab('overview')" id="nav-overview" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition">Resumen</button>
-          <button onclick="setTab('stock')" id="nav-stock" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition">Stock</button>
+          <button onclick="setTab('stock')" id="nav-stock" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition">Stock & Relleno</button>
           <button onclick="setTab('cola')" id="nav-cola" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition flex items-center gap-1.5">
             Cola IA <span id="badge-cola-top" class="px-1.5 py-0.2 rounded-full bg-white/15 text-[10px] font-bold">0</span>
           </button>
           <button onclick="setTab('ventas')" id="nav-ventas" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition">Reportes</button>
         </nav>
 
-        <!-- Derecha: Estado + CTA Blanco -->
         <div class="flex items-center gap-2 shrink-0">
           <div class="glass-pill rounded-full px-2.5 sm:px-3 py-1.5 flex items-center gap-2">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -206,7 +200,7 @@
           </div>
           <button onclick="openProductModal()" class="btn-white-pill rounded-full px-3.5 sm:px-4 py-2 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>Añadir stock</span>
+            <span>Añadir</span>
           </button>
         </div>
       </header>
@@ -222,6 +216,7 @@
       <!-- VISTA 1: RESUMEN (OVERVIEW)                          -->
       <!-- ==================================================== -->
       <section id="view-overview" class="space-y-5 min-w-0">
+        <!-- Fila de 4 KPIs (Aquí se mantiene Beneficio neto limpio) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between min-w-0">
             <div class="flex items-center justify-between text-white/55 text-xs font-medium gap-1">
@@ -230,18 +225,18 @@
             </div>
             <div class="mt-3">
               <p id="kpi-hucha" class="text-2xl sm:text-3xl font-bold tracking-tight text-white truncate">0 €</p>
-              <p id="kpi-hucha-sub" class="text-[11px] text-emerald-400 mt-1 font-medium truncate">0% de tu meta</p>
+              <p id="kpi-hucha-sub" class="text-[11px] text-emerald-400 mt-1 font-medium truncate">Limpio tras costes</p>
             </div>
           </div>
 
           <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between min-w-0">
             <div class="flex items-center justify-between text-white/55 text-xs font-medium gap-1">
-              <span class="truncate">Unidades</span>
+              <span class="truncate">Stock activo</span>
               <i data-lucide="layers" class="w-4 h-4 text-sky-400 shrink-0"></i>
             </div>
             <div class="mt-3">
               <p id="kpi-unidades" class="text-2xl sm:text-3xl font-bold tracking-tight text-white truncate">0</p>
-              <p id="kpi-refs-sub" class="text-[11px] text-white/50 mt-1 truncate">0 referencias activas</p>
+              <p id="kpi-refs-sub" class="text-[11px] text-white/50 mt-1 truncate">0 uds relleno</p>
             </div>
           </div>
 
@@ -263,18 +258,18 @@
             </div>
             <div class="mt-3">
               <p id="kpi-potencial" class="text-2xl sm:text-3xl font-bold tracking-tight text-white truncate">0 €</p>
-              <p id="kpi-margen-pot" class="text-[11px] text-purple-300 mt-1 truncate">+0 € potencial</p>
+              <p id="kpi-margen-pot" class="text-[11px] text-purple-300 mt-1 truncate">+0 € neto estimado</p>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-w-0">
-          <!-- Hero Hucha -->
+          <!-- Hero Hucha: Muestra TOTAL VENTAS (ej. 45 + 45 = 90 €) -->
           <div class="lg:col-span-8 glass-card glow-crimson rounded-3xl p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between min-h-[260px] min-w-0">
             <div class="relative z-10 flex flex-wrap items-start justify-between gap-3">
               <div class="min-w-0">
                 <span class="inline-flex items-center gap-1.5 glass-pill rounded-full px-3 py-1 text-[11px] font-semibold text-white/85">
-                  <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Objetivo Hucha · ARCHIVE 01
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Total Vendido · ARCHIVE 01
                 </span>
                 <div class="flex items-baseline gap-2.5 mt-3 flex-wrap">
                   <h2 id="hero-hucha-val" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">0 €</h2>
@@ -339,22 +334,39 @@
       </section>
 
       <!-- ==================================================== -->
-      <!-- VISTA 2: STOCK (TARJETAS GRANDES EN CUADRÍCULA)      -->
+      <!-- VISTA 2: STOCK Y RELLENO                             -->
       <!-- ==================================================== -->
       <section id="view-stock" class="hidden space-y-5 min-w-0 w-full">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 min-w-0">
-          <div class="min-w-0">
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Stock</h2>
-            <p class="text-xs text-white/50 mt-0.5">Inventario en la nube sincronizado entre tus móviles</p>
+        <div class="flex flex-col gap-3.5 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-3 min-w-0">
+            <div class="min-w-0">
+              <h2 id="stock-section-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Stock</h2>
+              <p id="stock-section-sub" class="text-xs text-white/50 mt-0.5">Tu mercancía principal sincronizada entre móviles</p>
+            </div>
+
+            <!-- Selector de apartados: STOCK vs RELLENO -->
+            <div class="glass-pill rounded-full p-1 inline-flex items-center gap-1 shrink-0">
+              <button onclick="setStockType('stock')" id="type-btn-stock"
+                class="px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5">
+                <span>Stock</span>
+                <span id="count-type-stock" class="px-1.5 py-0.2 rounded-full text-[10px] bg-black/20">0</span>
+              </button>
+              <button onclick="setStockType('relleno')" id="type-btn-relleno"
+                class="px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5">
+                <span>Relleno</span>
+                <span id="count-type-relleno" class="px-1.5 py-0.2 rounded-full text-[10px] bg-black/20">0</span>
+              </button>
+            </div>
           </div>
-          <div id="account-filters" class="w-full sm:w-auto max-w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <div id="account-filters" class="w-full max-w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
 
         <div id="stock-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 min-w-0"></div>
       </section>
 
       <!-- ==================================================== -->
-      <!-- VISTA 3: COLA IA (MAKE + GEMINI + TELEGRAM)          -->
+      <!-- VISTA 3: COLA IA                                     -->
       <!-- ==================================================== -->
       <section id="view-cola" class="hidden space-y-5 min-w-0 w-full">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 min-w-0">
@@ -375,7 +387,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3 min-w-0">
           <div class="min-w-0">
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Reportes & Ventas</h2>
-            <p class="text-xs text-white/50 mt-0.5">Rendimiento real y beneficio limpio por operación</p>
+            <p class="text-xs text-white/50 mt-0.5">Total facturado y beneficio limpio por operación</p>
           </div>
           <button onclick="openQuickSell()" class="btn-white-pill rounded-full px-4 py-2 text-xs font-bold flex items-center gap-1.5 shrink-0">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Registrar venta
@@ -384,16 +396,16 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 min-w-0">
           <div class="glass-card rounded-2xl p-4 min-w-0">
-            <p class="text-xs text-white/50">Beneficio acumulado</p>
-            <p id="ventas-total-kpi" class="text-2xl font-bold text-emerald-400 mt-1">0 €</p>
+            <p class="text-xs text-white/50">Total vendido</p>
+            <p id="ventas-bruto-kpi" class="text-2xl font-bold text-white mt-1">0 €</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 min-w-0">
+            <p class="text-xs text-white/50">Beneficio neto</p>
+            <p id="ventas-neto-kpi" class="text-2xl font-bold text-emerald-400 mt-1">0 €</p>
           </div>
           <div class="glass-card rounded-2xl p-4 min-w-0">
             <p class="text-xs text-white/50">Ventas cerradas</p>
-            <p id="ventas-count-kpi" class="text-2xl font-bold text-white mt-1">0</p>
-          </div>
-          <div class="glass-card rounded-2xl p-4 min-w-0">
-            <p class="text-xs text-white/50">Beneficio medio / prenda</p>
-            <p id="ventas-avg-kpi" class="text-2xl font-bold text-purple-300 mt-1">0 €</p>
+            <p id="ventas-count-kpi" class="text-2xl font-bold text-purple-300 mt-1">0</p>
           </div>
         </div>
 
@@ -401,10 +413,10 @@
           <div class="lg:col-span-7 glass-card rounded-3xl p-5 space-y-4 min-w-0 overflow-hidden">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <h3 class="text-sm font-bold text-white truncate">Beneficio por venta reciente</h3>
+                <h3 class="text-sm font-bold text-white truncate">Importe por venta reciente</h3>
                 <p class="text-[11px] text-white/45 truncate">Últimas operaciones cerradas</p>
               </div>
-              <span class="glass-pill rounded-full px-2.5 py-1 text-[10px] font-semibold text-purple-300 shrink-0">Neto €</span>
+              <span class="glass-pill rounded-full px-2.5 py-1 text-[10px] font-semibold text-purple-300 shrink-0">Venta €</span>
             </div>
             <div id="ventas-bars" class="h-44 w-full flex items-end gap-2 pt-4 overflow-x-auto no-scrollbar"></div>
           </div>
@@ -412,8 +424,8 @@
           <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <h3 class="text-sm font-bold text-white truncate">Curva de crecimiento</h3>
-                <p class="text-[11px] text-white/45 truncate">Evolución acumulada de tu Hucha</p>
+                <h3 class="text-sm font-bold text-white truncate">Curva de ventas acumuladas</h3>
+                <p class="text-[11px] text-white/45 truncate">Evolución total vendida</p>
               </div>
               <span class="glass-pill rounded-full px-2.5 py-1 text-[10px] font-semibold text-emerald-300 shrink-0">Tendencia</span>
             </div>
@@ -462,6 +474,22 @@
 
       <form id="form-product" onsubmit="saveProduct(event)" class="space-y-3.5">
         <input type="hidden" id="prod-id" />
+        <input type="hidden" id="prod-tipo" value="stock" />
+
+        <!-- Selector visual Stock vs Relleno -->
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1.5">Apartado</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="modal-tipo-stock" onclick="selectModalTipo('stock')"
+              class="py-2 rounded-2xl text-xs font-bold border transition">
+              Stock
+            </button>
+            <button type="button" id="modal-tipo-relleno" onclick="selectModalTipo('relleno')"
+              class="py-2 rounded-2xl text-xs font-bold border transition">
+              Relleno
+            </button>
+          </div>
+        </div>
 
         <div class="flex items-center gap-3.5">
           <div id="prod-photo-preview" class="w-20 h-20 rounded-2xl glass-input flex items-center justify-center overflow-hidden shrink-0 text-white/40">
@@ -500,7 +528,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-white/60 mb-1">Coste (€)</label>
-            <input required id="prod-coste" type="number" step="0.01" min="0" placeholder="15"
+            <input required id="prod-coste" type="number" step="0.01" min="0" placeholder="0"
               class="w-full glass-input rounded-2xl px-3 py-2 text-sm font-bold text-amber-300" />
           </div>
           <div>
@@ -556,7 +584,7 @@
         <div>
           <label class="block text-[11px] font-semibold text-white/60 mb-1">Precio final de venta (€)</label>
           <input required id="sell-price" type="number" step="0.01" min="0" oninput="updateSellProfitPreview()"
-            class="w-full glass-input rounded-2xl px-4 py-3 text-2xl font-extrabold text-emerald-300" />
+            class="w-full glass-input rounded-2xl px-4 py-3 text-2xl font-extrabold text-white" />
         </div>
 
         <div>
@@ -567,7 +595,7 @@
         <p id="sell-profit-preview" class="text-xs text-white/70"></p>
 
         <button type="submit" class="btn-white-pill w-full py-3 rounded-full font-bold text-xs">
-          Confirmar venta y sumar a la Hucha
+          Confirmar venta
         </button>
       </form>
     </div>
@@ -624,19 +652,21 @@
       metaHucha: 2000,
       activeTab: 'overview',
       selectedAccount: 'all',
+      selectedType: 'stock', // 'stock' o 'relleno'
       searchQuery: '',
       editingPhotoUrl: null
     };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const eur = (n) => `${Number(n || 0).toFixed(2).replace(/\.00$/, '')} €`;
+    const getTipo = (p) => (p && p.tipo === 'relleno' ? 'relleno' : 'stock');
 
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function setSync(ok, msg) {
@@ -648,8 +678,9 @@
       return state.cuentas.find(c => c.id === id) || { id, nombre: id || 'Sin cuenta', color: '#a1a1aa', hora_pico: '20:00' };
     }
 
-    function getGlowClass(cuentaId, stock) {
+    function getGlowClass(cuentaId, stock, tipo) {
       if (Number(stock) <= 0) return 'glow-amber';
+      if (tipo === 'relleno') return 'glow-cyan';
       if (cuentaId === 'principal') return 'glow-emerald';
       if (cuentaId === 'secundaria') return 'glow-blue';
       if (cuentaId === 'lab') return 'glow-purple';
@@ -712,24 +743,37 @@
     }
 
     function renderOverview() {
-      const beneficioTotal = state.ventas.reduce((a, v) => a + Number(v.beneficio || 0), 0);
-      const unidades = state.productos.reduce((a, p) => a + Number(p.stock || 0), 0);
-      const activas = state.productos.filter(p => Number(p.stock) > 0).length;
+      // Total vendido (ej: 45 + 45 = 90 €) para la gráfica y barra principal
+      const totalVendido = state.ventas.reduce((a, v) => a + Number(v.precio_venta || 0), 0);
+      // Beneficio neto (ej: 46 €) para el cuadradito superior
+      const beneficioNeto = state.ventas.reduce((a, v) => a + Number(v.beneficio || 0), 0);
+
+      const stockProds = state.productos.filter(p => getTipo(p) === 'stock');
+      const rellenoProds = state.productos.filter(p => getTipo(p) === 'relleno');
+      const udsStock = stockProds.reduce((a, p) => a + Number(p.stock || 0), 0);
+      const udsRelleno = rellenoProds.reduce((a, p) => a + Number(p.stock || 0), 0);
+
       const invertido = state.productos.reduce((a, p) => a + Number(p.stock || 0) * Number(p.coste || 0), 0);
       const potencial = state.productos.reduce((a, p) => a + Number(p.stock || 0) * Number(p.precio_salida || 0), 0);
       const margenPot = potencial - invertido;
-      const pct = Math.min(100, Math.max(0, (beneficioTotal / state.metaHucha) * 100));
-      const faltan = Math.max(0, state.metaHucha - beneficioTotal);
 
-      document.getElementById('kpi-hucha').textContent = eur(beneficioTotal);
-      document.getElementById('kpi-hucha-sub').textContent = `${pct.toFixed(1)}% de ${state.metaHucha} €`;
-      document.getElementById('kpi-unidades').textContent = unidades;
-      document.getElementById('kpi-refs-sub').textContent = `${activas} referencias`;
+      const pct = Math.min(100, Math.max(0, (totalVendido / state.metaHucha) * 100));
+      const faltan = Math.max(0, state.metaHucha - totalVendido);
+
+      // Cuadradito superior: BENEFICIO NETO
+      document.getElementById('kpi-hucha').textContent = eur(beneficioNeto);
+      document.getElementById('kpi-hucha-sub').textContent = totalVendido > 0
+        ? `de ${eur(totalVendido)} vendidos`
+        : 'Limpio tras costes';
+
+      document.getElementById('kpi-unidades').textContent = udsStock;
+      document.getElementById('kpi-refs-sub').textContent = `${udsRelleno} uds en relleno`;
       document.getElementById('kpi-invertido').textContent = eur(invertido);
       document.getElementById('kpi-potencial').textContent = eur(potencial);
-      document.getElementById('kpi-margen-pot').textContent = `+${eur(margenPot)} margen`;
+      document.getElementById('kpi-margen-pot').textContent = `+${eur(margenPot)} neto estimado`;
 
-      document.getElementById('hero-hucha-val').textContent = eur(beneficioTotal);
+      // Tarjeta protagonista + gráfica: TOTAL VENDIDO (45 + 45 = 90 €)
+      document.getElementById('hero-hucha-val').textContent = eur(totalVendido);
       document.getElementById('hero-hucha-meta').textContent = state.metaHucha;
       document.getElementById('hero-hucha-pct').textContent = `${pct.toFixed(0)}%`;
       document.getElementById('hero-hucha-bar').style.width = `${pct.toFixed(1)}%`;
@@ -737,7 +781,7 @@
         ? '¡Objetivo conseguido! Puedes subir tu meta cuando quieras.'
         : `Te faltan ${eur(faltan)} para completar tu objetivo.`;
 
-      renderLineSVG('hero-spark-svg', getCumulativeSalesSeries(), 400, 80, '#fb7185', 'heroGrad');
+      renderLineSVG('hero-spark-svg', getCumulativeRevenueSeries(), 400, 80, '#fb7185', 'heroGrad');
 
       const pend = state.publicaciones.filter(p => p.estado !== 'Publicado').length;
       document.getElementById('badge-cola-top').textContent = pend;
@@ -768,26 +812,25 @@
           </button>`;
       }).join('');
 
-      const feat = state.productos.filter(p => Number(p.stock) > 0).slice(0, 4);
+      const feat = state.productos.filter(p => Number(p.stock) > 0 && getTipo(p) === 'stock').slice(0, 4);
       const featBox = document.getElementById('overview-featured');
       if (!feat.length) {
-        featBox.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-white/50">Añade tu primera prenda para verla aquí.</div>`;
+        featBox.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-white/50">Añade tu primera prenda en Stock para verla aquí.</div>`;
       } else {
         featBox.innerHTML = feat.map(p => {
           const c = getCuenta(p.cuenta_id);
-          const glow = getGlowClass(p.cuenta_id, p.stock);
-          const margen = Number(p.precio_salida) - Number(p.coste);
+          const glow = getGlowClass(p.cuenta_id, p.stock, getTipo(p));
           return `
             <div onclick="openProductModal('${p.id}')" class="cursor-pointer glass-card glass-card-hover ${glow} rounded-2xl p-4 flex flex-col justify-between min-h-[146px] min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <span class="glass-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-white/85 flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full" style="background:${esc(c.color)}"></span>${p.stock} uds
                 </span>
-                <span class="text-xs font-bold text-emerald-300">+${eur(margen)}</span>
+                <span class="text-xs font-bold text-emerald-300">${eur(p.precio_salida)}</span>
               </div>
               <div class="mt-4 min-w-0">
                 <p class="text-sm font-bold text-white truncate">${esc(p.nombre)}</p>
-                <p class="text-[11px] text-white/55 mt-0.5 truncate">Salida ${eur(p.precio_salida)} · Mín ${eur(p.precio_minimo)}</p>
+                <p class="text-[11px] text-white/55 mt-0.5 truncate">Mín ${eur(p.precio_minimo)} · Coste ${eur(p.coste)}</p>
               </div>
             </div>`;
         }).join('');
@@ -807,34 +850,54 @@
       }).join('');
       document.getElementById('account-filters').innerHTML = html;
       document.getElementById('cola-filters').innerHTML = html;
+
+      // Actualizar selector Stock / Relleno y contadores
+      const countStock = state.productos.filter(p => getTipo(p) === 'stock' && (state.selectedAccount === 'all' || p.cuenta_id === state.selectedAccount)).length;
+      const countRelleno = state.productos.filter(p => getTipo(p) === 'relleno' && (state.selectedAccount === 'all' || p.cuenta_id === state.selectedAccount)).length;
+
+      document.getElementById('count-type-stock').textContent = countStock;
+      document.getElementById('count-type-relleno').textContent = countRelleno;
+
+      const isStock = state.selectedType === 'stock';
+      document.getElementById('type-btn-stock').className = `px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${isStock ? 'btn-white-pill' : 'text-white/65 hover:text-white'}`;
+      document.getElementById('type-btn-relleno').className = `px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${!isStock ? 'btn-white-pill' : 'text-white/65 hover:text-white'}`;
+
+      document.getElementById('stock-section-title').textContent = isStock ? 'Stock' : 'Relleno';
+      document.getElementById('stock-section-sub').textContent = isStock
+        ? 'Tu mercancía principal sincronizada entre móviles'
+        : 'Prendas de relleno para enfriar cuentas y sumar reseñas rápidas';
     }
 
     function renderStock() {
       const q = state.searchQuery.trim().toLowerCase();
       const filtered = state.productos.filter(p => {
+        const matchType = getTipo(p) === state.selectedType;
         const matchAcc = state.selectedAccount === 'all' || p.cuenta_id === state.selectedAccount;
         const matchQ = !q || `${p.nombre} ${p.talla} ${p.notas || ''}`.toLowerCase().includes(q);
-        return matchAcc && matchQ;
+        return matchType && matchAcc && matchQ;
       });
 
       const grid = document.getElementById('stock-grid');
       if (!filtered.length) {
+        const label = state.selectedType === 'relleno' ? 'relleno' : 'stock';
         grid.innerHTML = `
           <div class="col-span-full glass-card rounded-3xl p-12 text-center space-y-3">
-            <p class="text-sm text-white/60">No hay productos en esta vista.</p>
-            <button onclick="openProductModal()" class="btn-white-pill rounded-full px-5 py-2 text-xs font-bold">+ Añadir producto</button>
+            <p class="text-sm text-white/60">No hay prendas en ${label} para esta vista.</p>
+            <button onclick="openProductModal()" class="btn-white-pill rounded-full px-5 py-2 text-xs font-bold">+ Añadir a ${state.selectedType === 'relleno' ? 'Relleno' : 'Stock'}</button>
           </div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(p => {
+        const tipo = getTipo(p);
         const c = getCuenta(p.cuenta_id);
-        const glow = getGlowClass(p.cuenta_id, p.stock);
+        const glow = getGlowClass(p.cuenta_id, p.stock, tipo);
         const margenSalida = Number(p.precio_salida) - Number(p.coste);
         const margenMin = Number(p.precio_minimo) - Number(p.coste);
         const agotado = Number(p.stock) <= 0;
         const ringPct = Math.min(100, Math.max(8, Number(p.stock) * 10));
         const dashOffset = 188.5 - (188.5 * ringPct / 100);
+        const ringColor = tipo === 'relleno' ? '#22d3ee' : c.color;
 
         return `
           <article class="glass-card glass-card-hover ${glow} rounded-[26px] p-4 flex flex-col justify-between gap-4 min-w-0 overflow-hidden ${agotado ? 'opacity-65' : ''}">
@@ -845,8 +908,8 @@
                 : `<div class="flex flex-col items-center justify-center">
                      <svg class="w-20 h-20 -rotate-90" viewBox="0 0 72 72">
                        <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5"/>
-                       <circle cx="36" cy="36" r="30" fill="none" stroke="${esc(c.color)}" stroke-width="5" stroke-linecap="round"
-                         stroke-dasharray="188.5" stroke-dashoffset="${dashOffset}" style="filter:drop-shadow(0 0 8px ${esc(c.color)})"/>
+                       <circle cx="36" cy="36" r="30" fill="none" stroke="${esc(ringColor)}" stroke-width="5" stroke-linecap="round"
+                         stroke-dasharray="188.5" stroke-dashoffset="${dashOffset}" style="filter:drop-shadow(0 0 8px ${esc(ringColor)})"/>
                      </svg>
                      <span class="absolute text-xl font-extrabold text-white">${p.stock}</span>
                      <span class="text-[10px] text-white/45 mt-1">Toca para subir foto</span>
@@ -861,6 +924,8 @@
               <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${agotado ? 'bg-rose-500 text-white' : 'bg-white text-zinc-950'}">
                 ${p.stock} ${p.stock === 1 ? 'ud' : 'uds'}
               </span>
+
+              ${tipo === 'relleno' ? `<span class="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/25 border border-cyan-300/40 text-cyan-200 backdrop-blur">Relleno</span>` : ''}
             </div>
 
             <div class="space-y-3 min-w-0">
@@ -918,7 +983,7 @@
         box.innerHTML = `
           <div class="col-span-full glass-card rounded-3xl p-12 text-center space-y-2">
             <p class="text-sm text-white/65 font-semibold">La Cola IA está vacía</p>
-            <p class="text-xs text-white/45">Entra en Stock y pulsa "Programar" en cualquier prenda.</p>
+            <p class="text-xs text-white/45">Entra en Stock o Relleno y pulsa "Programar" en cualquier prenda.</p>
           </div>`;
         return;
       }
@@ -933,12 +998,16 @@
       box.innerHTML = filtered.map(pub => {
         const c = getCuenta(pub.cuenta_id);
         const prod = pub.productos || { nombre: 'Producto eliminado', talla: '' };
+        const fullProd = state.productos.find(x => x.id === pub.producto_id);
+        const isRelleno = getTipo(fullProd) === 'relleno';
+
         return `
           <div class="glass-card glass-card-hover rounded-3xl p-5 space-y-3.5 min-w-0 overflow-hidden">
             <div class="flex items-start justify-between gap-3 min-w-0">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusBadge[pub.estado] || 'glass-pill text-white/70'}">${esc(pub.estado)}</span>
+                  ${isRelleno ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">Relleno</span>` : ''}
                   <span class="text-[11px] text-white/55">${esc(pub.fecha_programada)} · ${esc(c.hora_pico)}</span>
                 </div>
                 <h3 class="text-sm font-bold text-white mt-2 break-words">${esc(prod.nombre)} <span class="text-white/50 font-normal">(${esc(prod.talla || 'Única')})</span></h3>
@@ -971,13 +1040,13 @@
     }
 
     function renderVentas() {
-      const total = state.ventas.reduce((a, v) => a + Number(v.beneficio || 0), 0);
+      const totalVendido = state.ventas.reduce((a, v) => a + Number(v.precio_venta || 0), 0);
+      const totalNeto = state.ventas.reduce((a, v) => a + Number(v.beneficio || 0), 0);
       const count = state.ventas.length;
-      const avg = count ? total / count : 0;
 
-      document.getElementById('ventas-total-kpi').textContent = eur(total);
+      document.getElementById('ventas-bruto-kpi').textContent = eur(totalVendido);
+      document.getElementById('ventas-neto-kpi').textContent = eur(totalNeto);
       document.getElementById('ventas-count-kpi').textContent = count;
-      document.getElementById('ventas-avg-kpi').textContent = eur(avg);
 
       const barsBox = document.getElementById('ventas-bars');
       const recent = [...state.ventas].slice(0, 10).reverse();
@@ -988,13 +1057,13 @@
             <span class="text-[10px] text-white/30">—</span>
           </div>`).join('');
       } else {
-        const maxVal = Math.max(...recent.map(v => Math.max(1, Number(v.beneficio || 0))), 10);
+        const maxVal = Math.max(...recent.map(v => Math.max(1, Number(v.precio_venta || 0))), 10);
         barsBox.innerHTML = recent.map(v => {
-          const val = Math.max(0, Number(v.beneficio || 0));
+          const val = Math.max(0, Number(v.precio_venta || 0));
           const h = Math.max(12, Math.round((val / maxVal) * 100));
           const label = new Date(v.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
           return `
-            <div class="flex-1 min-w-[36px] flex flex-col items-center gap-1.5 h-full justify-end group" title="${esc(v.nombre_producto)}: +${eur(val)}">
+            <div class="flex-1 min-w-[36px] flex flex-col items-center gap-1.5 h-full justify-end group" title="${esc(v.nombre_producto)}: ${eur(val)} (neto +${eur(v.beneficio)})">
               <span class="text-[10px] font-bold text-purple-200 opacity-75 group-hover:opacity-100 whitespace-nowrap">${eur(val)}</span>
               <div class="w-full rounded-t-xl bg-gradient-to-t from-indigo-600/85 to-purple-400/95 border border-purple-300/30 shadow-[0_0_20px_rgba(139,92,246,0.35)] transition-all duration-500" style="height:${h}%"></div>
               <span class="text-[10px] text-white/45 whitespace-nowrap">${label}</span>
@@ -1002,7 +1071,7 @@
         }).join('');
       }
 
-      renderLineSVG('ventas-line-svg', getCumulativeSalesSeries(), 360, 140, '#34d399', 'ventasGrad');
+      renderLineSVG('ventas-line-svg', getCumulativeRevenueSeries(), 360, 140, '#34d399', 'ventasGrad');
 
       const list = document.getElementById('ventas-list');
       if (!state.ventas.length) {
@@ -1019,11 +1088,14 @@
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(c.color)}"></span>
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-semibold text-white truncate">${esc(v.nombre_producto)}</p>
-                <p class="text-[11px] text-white/50 truncate">${fecha} · ${esc(c.nombre)} · ${eur(v.precio_venta)}</p>
+                <p class="text-[11px] text-white/50 truncate">${fecha} · ${esc(c.nombre)} · Coste ${eur(v.coste)}</p>
               </div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
-              <span class="text-sm font-extrabold text-emerald-300">+${eur(v.beneficio)}</span>
+              <div class="text-right">
+                <p class="text-sm font-extrabold text-white">${eur(v.precio_venta)}</p>
+                <p class="text-[10px] font-semibold text-emerald-300">+${eur(v.beneficio)} neto</p>
+              </div>
               <button onclick="deleteVenta('${v.id}')" class="text-white/40 hover:text-rose-400 transition">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
@@ -1032,12 +1104,13 @@
       }).join('');
     }
 
-    function getCumulativeSalesSeries() {
+    // Serie acumulada del TOTAL VENDIDO (precio_venta: ej. 0 -> 45 -> 90)
+    function getCumulativeRevenueSeries() {
       if (!state.ventas.length) return [0, 0, 0, 0];
       const asc = [...state.ventas].reverse();
       let sum = 0;
       const pts = [0];
-      asc.forEach(v => { sum += Number(v.beneficio || 0); pts.push(sum); });
+      asc.forEach(v => { sum += Number(v.precio_venta || 0); pts.push(sum); });
       return pts;
     }
 
@@ -1076,6 +1149,13 @@
       state.activeTab = tab;
       updateTabUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setStockType(type) {
+      state.selectedType = type;
+      renderFilters();
+      renderStock();
+      lucide.createIcons();
     }
 
     function updateTabUI() {
@@ -1125,6 +1205,16 @@
     // ====================================================
     // 6. ACCIONES CRUD CON SUPABASE
     // ====================================================
+    function selectModalTipo(tipo) {
+      document.getElementById('prod-tipo').value = tipo;
+      const isStock = tipo === 'stock';
+      document.getElementById('modal-tipo-stock').className = `py-2 rounded-2xl text-xs font-bold border transition ${isStock ? 'bg-white text-zinc-950 border-white' : 'glass-pill text-white/65 border-white/10 hover:text-white'}`;
+      document.getElementById('modal-tipo-relleno').className = `py-2 rounded-2xl text-xs font-bold border transition ${!isStock ? 'bg-cyan-400 text-zinc-950 border-cyan-300' : 'glass-pill text-white/65 border-white/10 hover:text-white'}`;
+
+      const costeEl = document.getElementById('prod-coste');
+      if (!isStock && costeEl.value === '') costeEl.value = 0;
+    }
+
     function previewPhoto(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1149,15 +1239,18 @@
         document.getElementById('prod-salida').value = p.precio_salida;
         document.getElementById('prod-minimo').value = p.precio_minimo;
         document.getElementById('prod-notas').value = p.notas || '';
+        selectModalTipo(getTipo(p));
         state.editingPhotoUrl = p.foto_principal;
         document.getElementById('prod-photo-preview').innerHTML = p.foto_principal
           ? `<img src="${esc(p.foto_principal)}" class="w-full h-full object-cover" />`
           : `<i data-lucide="camera" class="w-6 h-6"></i>`;
         document.getElementById('btn-delete-prod').classList.remove('hidden');
       } else {
-        document.getElementById('modal-product-title').textContent = 'Nuevo producto';
+        document.getElementById('modal-product-title').textContent = state.selectedType === 'relleno' ? 'Nueva prenda de relleno' : 'Nuevo producto';
         document.getElementById('prod-photo-preview').innerHTML = `<i data-lucide="camera" class="w-6 h-6"></i>`;
         document.getElementById('btn-delete-prod').classList.add('hidden');
+        selectModalTipo(state.selectedType);
+        if (state.selectedType === 'relleno') document.getElementById('prod-coste').value = 0;
       }
       document.getElementById('modal-product').classList.remove('hidden');
       lucide.createIcons();
@@ -1182,6 +1275,7 @@
         }
 
         const payload = {
+          tipo: document.getElementById('prod-tipo').value || 'stock',
           nombre: document.getElementById('prod-nombre').value.trim(),
           talla: document.getElementById('prod-talla').value.trim() || 'Única',
           cuenta_id: document.getElementById('prod-cuenta').value,
@@ -1203,7 +1297,11 @@
         toast(id ? 'Producto actualizado' : 'Añadido a ARCHIVE 01');
         await loadAll();
       } catch (err) {
-        toast('Error: ' + err.message);
+        if (err.message && err.message.includes('tipo')) {
+          toast('Ejecuta primero el SQL de la columna tipo en Supabase');
+        } else {
+          toast('Error: ' + err.message);
+        }
       } finally {
         btn.disabled = false;
         btn.textContent = 'Guardar producto';
@@ -1230,7 +1328,10 @@
       const disponibles = state.productos.filter(p => Number(p.stock) > 0);
       if (!disponibles.length) return toast('No queda stock disponible');
       const sel = document.getElementById('sell-prod-select');
-      sel.innerHTML = disponibles.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} (${esc(p.talla || 'Única')}) · ${p.stock} uds</option>`).join('');
+      sel.innerHTML = disponibles.map(p => {
+        const tag = getTipo(p) === 'relleno' ? '[Relleno] ' : '';
+        return `<option value="${esc(p.id)}">${tag}${esc(p.nombre)} (${esc(p.talla || 'Única')}) · ${p.stock} uds</option>`;
+      }).join('');
       if (selectedId) sel.value = selectedId;
       syncSellProductFields();
       document.getElementById('modal-sell').classList.remove('hidden');
@@ -1253,9 +1354,10 @@
       const id = document.getElementById('sell-prod-select').value;
       const p = state.productos.find(x => x.id === id);
       if (!p) return;
-      const ben = (parseFloat(document.getElementById('sell-price').value) || 0) - Number(p.coste);
+      const precio = parseFloat(document.getElementById('sell-price').value) || 0;
+      const ben = precio - Number(p.coste);
       document.getElementById('sell-profit-preview').innerHTML =
-        `Beneficio limpio para la Hucha: <strong class="${ben >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${ben >= 0 ? '+' : ''}${eur(ben)}</strong>`;
+        `Suma <strong class="text-white">+${eur(precio)}</strong> al total vendido · Beneficio neto: <strong class="${ben >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${ben >= 0 ? '+' : ''}${eur(ben)}</strong>`;
     }
 
     async function confirmSale(e) {
@@ -1280,7 +1382,7 @@
       if (pErr) return toast('Error stock: ' + pErr.message);
 
       closeModal('modal-sell');
-      toast(`¡Venta cerrada! +${eur(precioVenta - p.coste)} a la Hucha`);
+      toast(`¡Venta cerrada! +${eur(precioVenta)} vendidos (+${eur(precioVenta - p.coste)} neto)`);
       await loadAll();
     }
 
@@ -1330,7 +1432,7 @@
     }
 
     async function editMetaHucha() {
-      const nueva = prompt('¿Cuál es tu nueva meta para la Hucha (€)?', state.metaHucha);
+      const nueva = prompt('¿Cuál es tu nueva meta para el total vendido (€)?', state.metaHucha);
       if (!nueva || isNaN(Number(nueva))) return;
       await db.from('configuracion').upsert({ clave: 'meta_hucha', valor: String(Number(nueva)) });
       toast('Meta actualizada');
@@ -1344,7 +1446,6 @@
       toast('Copiado al portapapeles');
     }
 
-    // Arrancamos
     loadAll();
   </script>
 </body>
