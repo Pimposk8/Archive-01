@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1c1917" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ARCHIVE 01 · Glassy Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --glass-bg: rgba(34, 30, 28, 0.56);
+      --glass-card: rgba(24, 21, 20, 0.52);
+      --glass-card-strong: rgba(20, 18, 17, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-border-hover: rgba(255, 255, 255, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f5f5f4;
+      margin: 0;
+      min-height: 100vh;
+      background-color: #181513;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(168, 134, 108, 0.34) 0%, transparent 44%),
+        radial-gradient(circle at 86% 14%, rgba(120, 108, 98, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 78% 82%, rgba(92, 68, 86, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 18% 85%, rgba(74, 88, 78, 0.22) 0%, transparent 42%),
+        linear-gradient(145deg, #27221f 0%, #171412 52%, #1d1917 100%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Ventana principal de cristal (estilo VisionOS) */
+    .glass-shell {
+      background: linear-gradient(160deg, rgba(46, 41, 38, 0.62) 0%, rgba(26, 23, 22, 0.66) 100%);
+      backdrop-filter: blur(30px) saturate(145%);
+      -webkit-backdrop-filter: blur(30px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    /* Barra flotante (dock lateral e inferior) */
+    .glass-dock {
+      background: rgba(34, 30, 28, 0.62);
+      backdrop-filter: blur(26px) saturate(140%);
+      -webkit-backdrop-filter: blur(26px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    /* Tarjeta de cristal con elevación suave al hover */
+    .glass-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card-hover:hover {
+      transform: translateY(-4px);
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .glass-pill-active {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-white-pill {
+      background: #ffffff;
+      color: #121110;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-white-pill:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-white-pill:active { transform: scale(0.97); }
+
+    .glass-input {
+      background: rgba(14, 12, 11, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(14, 12, 11, 0.78);
+    }
+
+    /* Resplandores radiales de tarjeta (estilo Glassy Dashboard) */
+    .glow-emerald { background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.34), rgba(20, 18, 17, 0.65) 68%); }
+    .glow-blue    { background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.34), rgba(20, 18, 17, 0.65) 68%); }
+    .glow-purple  { background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.36), rgba(20, 18, 17, 0.65) 68%); }
+    .glow-amber   { background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.34), rgba(20, 18, 17, 0.65) 68%); }
+    .glow-crimson { background: radial-gradient(circle at 75% 18%, rgba(225, 29, 72, 0.42), rgba(76, 18, 38, 0.34) 44%, rgba(20, 18, 17, 0.78) 85%); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    select option { background: #1c1917; color: #f5f5f4; }
+  </style>
+</head>
+
+<body class="p-2.5 sm:p-5 lg:p-7 pb-24 lg:pb-7">
+
+  <div class="max-w-[1360px] mx-auto flex items-start gap-4">
+
+    <!-- DOCK LATERAL FLOTANTE (ESCRITORIO) -->
+    <aside class="hidden lg:flex flex-col items-center gap-2 glass-dock rounded-full py-3.5 px-2 sticky top-7 shrink-0">
+      <div class="w-10 h-10 rounded-full bg-white text-zinc-950 font-black text-xs flex items-center justify-center tracking-tighter mb-2 shadow-md">
+        A01
+      </div>
+
+      <button onclick="setTab('overview')" id="dock-overview" title="Resumen"
+        class="dock-btn w-10 h-10 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      </button>
+      <button onclick="setTab('stock')" id="dock-stock" title="Stock"
+        class="dock-btn w-10 h-10 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition">
+        <i data-lucide="package" class="w-4 h-4"></i>
+      </button>
+      <button onclick="setTab('cola')" id="dock-cola" title="Cola IA"
+        class="dock-btn relative w-10 h-10 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span id="badge-cola-dock" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-purple-500 text-[10px] font-bold text-white flex items-center justify-center">0</span>
+      </button>
+      <button onclick="setTab('ventas')" id="dock-ventas" title="Ventas y Reportes"
+        class="dock-btn w-10 h-10 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+      </button>
+
+      <div class="w-6 h-px bg-white/15 my-1"></div>
+
+      <button onclick="openProductModal()" title="Añadir stock"
+        class="w-10 h-10 rounded-full bg-white/10 hover:bg-white hover:text-zinc-950 text-white flex items-center justify-center transition">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+      </button>
+      <button onclick="loadAll(true)" title="Sincronizar"
+        class="w-10 h-10 rounded-full text-white/50 hover:text-white hover:bg-white/10 flex items-center justify-center transition">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+      </button>
+    </aside>
+
+    <!-- VENTANA PRINCIPAL DE CRISTAL -->
+    <div class="glass-shell flex-1 rounded-[28px] sm:rounded-[34px] p-4 sm:p-6 lg:p-7 min-h-[88vh] space-y-6">
+
+      <!-- BARRA SUPERIOR -->
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Izquierda: Marca + Buscador -->
+        <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-extrabold tracking-tight text-sm sm:text-base text-white">ARCHIVE <span class="text-white/50">01</span></span>
+          </div>
+          <div class="relative flex-1 max-w-xs hidden sm:block">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="global-search" type="text" placeholder="Buscar prenda, talla, nota..." oninput="handleSearch(this.value)"
+              class="w-full glass-pill rounded-full pl-9 pr-4 py-1.5 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white/30" />
+          </div>
+        </div>
+
+        <!-- Centro: Píldoras de navegación -->
+        <nav class="hidden md:flex items-center gap-1 glass-pill rounded-full p-1">
+          <button onclick="setTab('overview')" id="nav-overview" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition">Resumen</button>
+          <button onclick="setTab('stock')" id="nav-stock" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition">Stock</button>
+          <button onclick="setTab('cola')" id="nav-cola" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition flex items-center gap-1.5">
+            Cola IA <span id="badge-cola-top" class="px-1.5 py-0.2 rounded-full bg-white/15 text-[10px] font-bold">0</span>
+          </button>
+          <button onclick="setTab('ventas')" id="nav-ventas" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold text-white/65 hover:text-white transition">Reportes</button>
+        </nav>
+
+        <!-- Derecha: Estado + CTA Blanco -->
+        <div class="flex items-center gap-2.5">
+          <div class="glass-pill rounded-full px-3 py-1.5 flex items-center gap-2">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="sync-text" class="text-[11px] font-medium text-white/70 hidden sm:inline">Conectando...</span>
+          </div>
+          <button onclick="openProductModal()" class="btn-white-pill rounded-full px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Añadir stock</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- BUSCADOR MÓVIL -->
+      <div class="sm:hidden relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="mobile-search" type="text" placeholder="Buscar en ARCHIVE 01..." oninput="handleSearch(this.value)"
+          class="w-full glass-pill rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white/30" />
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- VISTA 1: RESUMEN (OVERVIEW)                          -->
+      <!-- ==================================================== -->
+      <section id="view-overview" class="space-y-5">
+        <!-- Fila de 4 KPIs cristal -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-white/55 text-xs font-medium">
+              <span>Beneficio neto</span>
+              <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div class="mt-3">
+              <p id="kpi-hucha" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">0 €</p>
+              <p id="kpi-hucha-sub" class="text-[11px] text-emerald-400 mt-1 font-medium">0% de tu meta</p>
+            </div>
+          </div>
+
+          <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-white/55 text-xs font-medium">
+              <span>Unidades en stock</span>
+              <i data-lucide="layers" class="w-4 h-4 text-sky-400"></i>
+            </div>
+            <div class="mt-3">
+              <p id="kpi-unidades" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">0</p>
+              <p id="kpi-refs-sub" class="text-[11px] text-white/50 mt-1">0 referencias activas</p>
+            </div>
+          </div>
+
+          <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-white/55 text-xs font-medium">
+              <span>Capital invertido</span>
+              <i data-lucide="arrow-down-right" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div class="mt-3">
+              <p id="kpi-invertido" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">0 €</p>
+              <p class="text-[11px] text-amber-300/80 mt-1">Stock parado en casa</p>
+            </div>
+          </div>
+
+          <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-white/55 text-xs font-medium">
+              <span>Valor de salida</span>
+              <i data-lucide="trending-up" class="w-4 h-4 text-purple-400"></i>
+            </div>
+            <div class="mt-3">
+              <p id="kpi-potencial" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">0 €</p>
+              <p id="kpi-margen-pot" class="text-[11px] text-purple-300 mt-1">+0 € beneficio potencial</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque central: Hero Hucha + Cuentas activas -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Hero Card (estilo tarjeta protagonista del vídeo) -->
+          <div class="lg:col-span-8 glass-card glow-crimson rounded-3xl p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between min-h-[260px]">
+            <div class="relative z-10 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1.5 glass-pill rounded-full px-3 py-1 text-[11px] font-semibold text-white/85">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Objetivo Hucha · ARCHIVE 01
+                </span>
+                <div class="flex items-baseline gap-2.5 mt-3">
+                  <h2 id="hero-hucha-val" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">0 €</h2>
+                  <span class="text-sm sm:text-base text-white/55 font-medium">/ <span id="hero-hucha-meta">2000</span> €</span>
+                </div>
+                <p id="hero-hucha-faltan" class="text-xs sm:text-sm text-white/70 mt-1">Te faltan 2000 € para completar el objetivo</p>
+              </div>
+              <div class="text-right">
+                <span id="hero-hucha-pct" class="text-2xl font-bold text-white/90">0%</span>
+                <p class="text-[11px] text-white/50">completado</p>
+              </div>
+            </div>
+
+            <!-- Curva SVG luminosa -->
+            <div class="relative z-10 my-4 h-20 w-full">
+              <svg id="hero-spark-svg" viewBox="0 0 400 80" preserveAspectRatio="none" class="w-full h-full overflow-visible"></svg>
+            </div>
+
+            <!-- Barra + Botones píldora -->
+            <div class="relative z-10 space-y-3.5">
+              <div class="w-full h-2 bg-black/35 rounded-full overflow-hidden border border-white/10">
+                <div id="hero-hucha-bar" class="h-full rounded-full bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-400 transition-all duration-700" style="width: 0%"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="openQuickSell()" class="btn-white-pill rounded-full px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Registrar venta
+                </button>
+                <button onclick="editMetaHucha()" class="glass-pill hover:bg-white/15 rounded-full px-4 py-2 text-xs font-semibold text-white/85 transition">
+                  Ajustar meta
+                </button>
+                <button onclick="setTab('stock')" class="glass-pill hover:bg-white/15 rounded-full px-4 py-2 text-xs font-semibold text-white/85 transition">
+                  Ver inventario →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Tus 3 Móviles / Cuentas -->
+          <div class="lg:col-span-4 glass-card rounded-3xl p-5 flex flex-col justify-between space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white">Tus dispositivos</h3>
+                <p class="text-[11px] text-white/45">Stock repartido y horas pico</p>
+              </div>
+              <i data-lucide="smartphone" class="w-4 h-4 text-white/45"></i>
+            </div>
+            <div id="overview-accounts" class="space-y-2.5 flex-1"></div>
+          </div>
+        </div>
+
+        <!-- Fila inferior: Stock destacado en formato tarjeta brillante -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white">Almacén rápido</h3>
+              <p class="text-xs text-white/45">Tus prendas con unidades listas para salir</p>
+            </div>
+            <button onclick="setTab('stock')" class="glass-pill hover:bg-white/15 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white/80 transition">
+              Ver todo
+            </button>
+          </div>
+          <div id="overview-featured" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================== -->
+      <!-- VISTA 2: STOCK (TARJETAS GRANDES EN CUADRÍCULA)      -->
+      <!-- ==================================================== -->
+      <section id="view-stock" class="hidden space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Stock</h2>
+            <p class="text-xs text-white/50 mt-0.5">Inventario en la nube sincronizado entre tus móviles</p>
+          </div>
+          <div id="account-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <!-- Cuadrícula grande estilo Glassy Companies -->
+        <div id="stock-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================================================== -->
+      <!-- VISTA 3: COLA IA (MAKE + GEMINI + TELEGRAM)          -->
+      <!-- ==================================================== -->
+      <section id="view-cola" class="hidden space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Cola IA</h2>
+            <p class="text-xs text-white/50 mt-0.5">Anuncios programados listos para Make.com, Gemini y Telegram</p>
+          </div>
+          <div id="cola-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+
+        <div id="cola-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ==================================================== -->
+      <!-- VISTA 4: REPORTES Y VENTAS (ESTILO GLASSY REPORTS)   -->
+      <!-- ==================================================== -->
+      <section id="view-ventas" class="hidden space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Reportes & Ventas</h2>
+            <p class="text-xs text-white/50 mt-0.5">Rendimiento real y beneficio limpio por operación</p>
+          </div>
+          <button onclick="openQuickSell()" class="btn-white-pill rounded-full px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Registrar venta
+          </button>
+        </div>
+
+        <!-- 3 métricas de ventas -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-white/50">Beneficio acumulado</p>
+            <p id="ventas-total-kpi" class="text-2xl font-bold text-emerald-400 mt-1">0 €</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-white/50">Ventas cerradas</p>
+            <p id="ventas-count-kpi" class="text-2xl font-bold text-white mt-1">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-white/50">Beneficio medio / prenda</p>
+            <p id="ventas-avg-kpi" class="text-2xl font-bold text-purple-300 mt-1">0 €</p>
+          </div>
+        </div>
+
+        <!-- Dos gráficas de cristal (Barras moradas + Curva verde como en las capturas) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 glass-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white">Beneficio por venta reciente</h3>
+                <p class="text-[11px] text-white/45">Últimas operaciones cerradas</p>
+              </div>
+              <span class="glass-pill rounded-full px-2.5 py-1 text-[10px] font-semibold text-purple-300">Neto €</span>
+            </div>
+            <div id="ventas-bars" class="h-44 flex items-end gap-2.5 pt-4"></div>
+          </div>
+
+          <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white">Curva de crecimiento</h3>
+                <p class="text-[11px] text-white/45">Evolución acumulada de tu Hucha</p>
+              </div>
+              <span class="glass-pill rounded-full px-2.5 py-1 text-[10px] font-semibold text-emerald-300">Tendencia</span>
+            </div>
+            <div class="h-40 w-full">
+              <svg id="ventas-line-svg" viewBox="0 0 360 140" preserveAspectRatio="none" class="w-full h-full overflow-visible"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial detallado -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white">Historial de ventas</h3>
+          <div id="ventas-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- DOCK FLOTANTE INFERIOR (MÓVIL) -->
+  <nav class="lg:hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 glass-dock rounded-full px-2.5 py-2 flex items-center gap-1.5">
+    <button onclick="setTab('overview')" id="mob-overview" class="mob-btn px-3.5 py-2 rounded-full text-xs font-semibold text-white/65 flex items-center gap-1.5 transition">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+    </button>
+    <button onclick="setTab('stock')" id="mob-stock" class="mob-btn px-3.5 py-2 rounded-full text-xs font-semibold text-white/65 flex items-center gap-1.5 transition">
+      <i data-lucide="package" class="w-4 h-4"></i>
+    </button>
+    <button onclick="setTab('cola')" id="mob-cola" class="mob-btn relative px-3.5 py-2 rounded-full text-xs font-semibold text-white/65 flex items-center gap-1.5 transition">
+      <i data-lucide="sparkles" class="w-4 h-4"></i>
+      <span id="badge-cola-mob" class="hidden absolute top-1 right-1.5 w-2 h-2 rounded-full bg-purple-400"></span>
+    </button>
+    <button onclick="setTab('ventas')" id="mob-ventas" class="mob-btn px-3.5 py-2 rounded-full text-xs font-semibold text-white/65 flex items-center gap-1.5 transition">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+    </button>
+    <button onclick="openProductModal()" class="btn-white-pill w-9 h-9 rounded-full flex items-center justify-center ml-1">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: AÑADIR / EDITAR PRODUCTO -->
+  <div id="modal-product" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-shell w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="modal-product-title" class="text-lg font-bold text-white">Nuevo producto</h2>
+        <button onclick="closeModal('modal-product')" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-white/70 hover:text-white">&times;</button>
+      </div>
+
+      <form id="form-product" onsubmit="saveProduct(event)" class="space-y-3.5">
+        <input type="hidden" id="prod-id" />
+
+        <div class="flex items-center gap-3.5">
+          <div id="prod-photo-preview" class="w-20 h-20 rounded-2xl glass-input flex items-center justify-center overflow-hidden shrink-0 text-white/40">
+            <i data-lucide="camera" class="w-6 h-6"></i>
+          </div>
+          <div class="flex-1">
+            <label class="block text-[11px] font-semibold text-white/60 mb-1.5">Foto principal (se sube a tu nube)</label>
+            <input type="file" id="prod-photo-file" accept="image/*" onchange="previewPhoto(event)"
+              class="block w-full text-xs text-white/60 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-white file:text-zinc-950 hover:file:opacity-90 cursor-pointer" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Nombre del producto</label>
+          <input required id="prod-nombre" type="text" placeholder="Ej: Mochila Nike Elite Negra"
+            class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-white/60 mb-1">Talla / Medida</label>
+            <input id="prod-talla" type="text" placeholder="L / 110 cm / Única"
+              class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-white/60 mb-1">Cuenta asignada</label>
+            <select id="prod-cuenta" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-white/60 mb-1">Stock</label>
+            <input required id="prod-stock" type="number" min="0" value="1"
+              class="w-full glass-input rounded-2xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-white/60 mb-1">Coste (€)</label>
+            <input required id="prod-coste" type="number" step="0.01" min="0" placeholder="15"
+              class="w-full glass-input rounded-2xl px-3 py-2 text-sm font-bold text-amber-300" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-white/60 mb-1">Salida (€)</label>
+            <input required id="prod-salida" type="number" step="0.01" min="0" placeholder="45"
+              class="w-full glass-input rounded-2xl px-3 py-2 text-sm font-bold text-emerald-300" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-white/60 mb-1">Mínimo (€)</label>
+            <input required id="prod-minimo" type="number" step="0.01" min="0" placeholder="35"
+              class="w-full glass-input rounded-2xl px-3 py-2 text-sm font-bold text-sky-300" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Notas internas</label>
+          <textarea id="prod-notas" rows="2" placeholder="Ej: Cambiar fondo en cada subida..."
+            class="w-full glass-input rounded-2xl px-3.5 py-2 text-sm"></textarea>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" id="btn-delete-prod" onclick="deleteProduct()"
+            class="hidden px-4 py-2.5 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-300 hover:bg-rose-500/30 font-bold text-xs">
+            Borrar
+          </button>
+          <button type="submit" id="btn-save-prod" class="btn-white-pill flex-1 py-2.5 rounded-full font-bold text-xs">
+            Guardar producto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: REGISTRAR VENTA -->
+  <div id="modal-sell" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-shell w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">Registrar venta</h2>
+        <button onclick="closeModal('modal-sell')" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-white/70 hover:text-white">&times;</button>
+      </div>
+
+      <form onsubmit="confirmSale(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Producto vendido</label>
+          <select id="sell-prod-select" onchange="syncSellProductFields()" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm"></select>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" id="chip-salida" class="flex-1 py-2 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold"></button>
+          <button type="button" id="chip-minimo" class="flex-1 py-2 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold"></button>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Precio final de venta (€)</label>
+          <input required id="sell-price" type="number" step="0.01" min="0" oninput="updateSellProfitPreview()"
+            class="w-full glass-input rounded-2xl px-4 py-3 text-2xl font-extrabold text-emerald-300" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Cuenta donde se vendió</label>
+          <select id="sell-cuenta" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm"></select>
+        </div>
+
+        <p id="sell-profit-preview" class="text-xs text-white/70"></p>
+
+        <button type="submit" class="btn-white-pill w-full py-3 rounded-full font-bold text-xs">
+          Confirmar venta y sumar a la Hucha
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: PROGRAMAR EN COLA IA -->
+  <div id="modal-schedule" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-shell w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">Programar en Cola IA</h2>
+        <button onclick="closeModal('modal-schedule')" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-white/70 hover:text-white">&times;</button>
+      </div>
+      <p id="sched-prod-name" class="text-sm font-semibold text-white/80"></p>
+
+      <form onsubmit="confirmSchedule(event)" class="space-y-3.5">
+        <input type="hidden" id="sched-prod-id" />
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Móvil / Cuenta destino</label>
+          <select id="sched-cuenta" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Día programado</label>
+          <input required id="sched-fecha" type="date" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <p class="text-xs text-white/60 glass-card rounded-2xl p-3">
+          Se guardará como <strong class="text-amber-300">Pendiente IA</strong> para que Make + Gemini redacten el anuncio único y lo manden al Telegram de ese móvil.
+        </p>
+        <button type="submit" class="btn-white-pill w-full py-3 rounded-full font-bold text-xs">
+          Enviar a la Cola IA
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden glass-dock text-white text-xs font-semibold px-4 py-2.5 rounded-full"></div>
+
+  <script>
+    // ====================================================
+    // 1. CONEXIÓN CON TU SUPABASE
+    // ====================================================
+    const SUPABASE_URL = 'https://xohtxnxhlitybffugdio.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_EZR-TAGr3bvUqdkPTDXfnQ_MtMb0LWO';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ====================================================
+    // 2. ESTADO GLOBAL
+    // ====================================================
+    let state = {
+      cuentas: [],
+      productos: [],
+      ventas: [],
+      publicaciones: [],
+      metaHucha: 2000,
+      activeTab: 'overview',
+      selectedAccount: 'all',
+      searchQuery: '',
+      editingPhotoUrl: null
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const eur = (n) => `${Number(n || 0).toFixed(2).replace(/\.00$/, '')} €`;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function setSync(ok, msg) {
+      document.getElementById('sync-dot').className = `w-2 h-2 rounded-full ${ok ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]' : 'bg-rose-500'}`;
+      document.getElementById('sync-text').textContent = msg;
+    }
+
+    function getCuenta(id) {
+      return state.cuentas.find(c => c.id === id) || { id, nombre: id || 'Sin cuenta', color: '#a1a1aa', hora_pico: '20:00' };
+    }
+
+    function getGlowClass(cuentaId, stock) {
+      if (Number(stock) <= 0) return 'glow-amber';
+      if (cuentaId === 'principal') return 'glow-emerald';
+      if (cuentaId === 'secundaria') return 'glow-blue';
+      if (cuentaId === 'lab') return 'glow-purple';
+      return 'glow-emerald';
+    }
+
+    // ====================================================
+    // 3. CARGA DESDE SUPABASE
+    // ====================================================
+    async function loadAll(notify = false) {
+      try {
+        const [cRes, pRes, vRes, pubRes, cfgRes] = await Promise.all([
+          db.from('cuentas').select('*').order('id'),
+          db.from('productos').select('*').order('created_at', { ascending: false }),
+          db.from('ventas').select('*').order('created_at', { ascending: false }),
+          db.from('publicaciones').select('*, productos(nombre, talla, foto_principal, precio_salida)').order('fecha_programada', { ascending: true }),
+          db.from('configuracion').select('*')
+        ]);
+
+        if (cRes.error) throw cRes.error;
+        if (pRes.error) throw pRes.error;
+
+        state.cuentas = cRes.data || [];
+        state.productos = pRes.data || [];
+        state.ventas = vRes.data || [];
+        state.publicaciones = pubRes.data || [];
+
+        const metaRow = (cfgRes.data || []).find(r => r.clave === 'meta_hucha');
+        if (metaRow) state.metaHucha = Number(metaRow.valor) || 2000;
+
+        populateAccountSelects();
+        renderAll();
+        setSync(true, 'Live · Supabase');
+        if (notify) toast('Datos sincronizados');
+      } catch (err) {
+        console.error(err);
+        setSync(false, 'Error conexión');
+        toast('Error cargando Supabase: ' + (err.message || 'revisa consola'));
+      }
+    }
+
+    function populateAccountSelects() {
+      const opts = state.cuentas.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)} (${esc(c.hora_pico)})</option>`).join('');
+      ['prod-cuenta', 'sell-cuenta', 'sched-cuenta'].forEach(id => {
+        document.getElementById(id).innerHTML = opts;
+      });
+    }
+
+    // ====================================================
+    // 4. RENDERIZADO VISUAL
+    // ====================================================
+    function renderAll() {
+      renderOverview();
+      renderFilters();
+      renderStock();
+      renderCola();
+      renderVentas();
+      updateTabUI();
+      lucide.createIcons();
+    }
+
+    function renderOverview() {
+      const beneficioTotal = state.ventas.reduce((a, v) => a + Number(v.beneficio || 0), 0);
+      const unidades = state.productos.reduce((a, p) => a + Number(p.stock || 0), 0);
+      const activas = state.productos.filter(p => Number(p.stock) > 0).length;
+      const invertido = state.productos.reduce((a, p) => a + Number(p.stock || 0) * Number(p.coste || 0), 0);
+      const potencial = state.productos.reduce((a, p) => a + Number(p.stock || 0) * Number(p.precio_salida || 0), 0);
+      const margenPot = potencial - invertido;
+      const pct = Math.min(100, Math.max(0, (beneficioTotal / state.metaHucha) * 100));
+      const faltan = Math.max(0, state.metaHucha - beneficioTotal);
+
+      document.getElementById('kpi-hucha').textContent = eur(beneficioTotal);
+      document.getElementById('kpi-hucha-sub').textContent = `${pct.toFixed(1)}% de ${state.metaHucha} €`;
+      document.getElementById('kpi-unidades').textContent = unidades;
+      document.getElementById('kpi-refs-sub').textContent = `${activas} referencias con stock`;
+      document.getElementById('kpi-invertido').textContent = eur(invertido);
+      document.getElementById('kpi-potencial').textContent = eur(potencial);
+      document.getElementById('kpi-margen-pot').textContent = `+${eur(margenPot)} margen potencial`;
+
+      document.getElementById('hero-hucha-val').textContent = eur(beneficioTotal);
+      document.getElementById('hero-hucha-meta').textContent = state.metaHucha;
+      document.getElementById('hero-hucha-pct').textContent = `${pct.toFixed(0)}%`;
+      document.getElementById('hero-hucha-bar').style.width = `${pct.toFixed(1)}%`;
+      document.getElementById('hero-hucha-faltan').textContent = faltan === 0
+        ? '¡Objetivo conseguido! Puedes subir tu meta cuando quieras.'
+        : `Te faltan ${eur(faltan)} para completar tu objetivo.`;
+
+      // Curva luminosa en Hero
+      renderLineSVG('hero-spark-svg', getCumulativeSalesSeries(), 400, 80, '#fb7185', 'heroGrad');
+
+      // Badges Cola IA
+      const pend = state.publicaciones.filter(p => p.estado !== 'Publicado').length;
+      document.getElementById('badge-cola-top').textContent = pend;
+      const dockBadge = document.getElementById('badge-cola-dock');
+      dockBadge.textContent = pend;
+      dockBadge.classList.toggle('hidden', pend === 0);
+      document.getElementById('badge-cola-mob').classList.toggle('hidden', pend === 0);
+
+      // Cuentas / Móviles
+      const accBox = document.getElementById('overview-accounts');
+      accBox.innerHTML = state.cuentas.map(c => {
+        const uds = state.productos.filter(p => p.cuenta_id === c.id).reduce((a, p) => a + Number(p.stock || 0), 0);
+        const colaAcc = state.publicaciones.filter(pub => pub.cuenta_id === c.id && pub.estado !== 'Publicado').length;
+        return `
+          <button onclick="jumpToAccount('${esc(c.id)}')" class="w-full text-left glass-pill hover:bg-white/12 rounded-2xl p-3 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center border border-white/15" style="background:${esc(c.color)}25">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${esc(c.color)}; box-shadow:0 0 12px ${esc(c.color)}"></span>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white">${esc(c.nombre)}</p>
+                <p class="text-[11px] text-white/50">Pico ${esc(c.hora_pico)} · ${colaAcc} en cola</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-extrabold text-white">${uds}</p>
+              <p class="text-[10px] text-white/45">uds</p>
+            </div>
+          </button>`;
+      }).join('');
+
+      // Almacén rápido (top 4 con stock)
+      const feat = state.productos.filter(p => Number(p.stock) > 0).slice(0, 4);
+      const featBox = document.getElementById('overview-featured');
+      if (!feat.length) {
+        featBox.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-white/50">Añade tu primera prenda para verla aquí.</div>`;
+      } else {
+        featBox.innerHTML = feat.map(p => {
+          const c = getCuenta(p.cuenta_id);
+          const glow = getGlowClass(p.cuenta_id, p.stock);
+          const margen = Number(p.precio_salida) - Number(p.coste);
+          return `
+            <div onclick="openProductModal('${p.id}')" class="cursor-pointer glass-card glass-card-hover ${glow} rounded-2xl p-4 flex flex-col justify-between min-h-[146px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="glass-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-white/85 flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background:${esc(c.color)}"></span>${p.stock} uds
+                </span>
+                <span class="text-xs font-bold text-emerald-300">+${eur(margen)}</span>
+              </div>
+              <div class="mt-4">
+                <p class="text-sm font-bold text-white truncate">${esc(p.nombre)}</p>
+                <p class="text-[11px] text-white/55 mt-0.5">Salida ${eur(p.precio_salida)} · Mín ${eur(p.precio_minimo)}</p>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function renderFilters() {
+      const pills = [{ id: 'all', nombre: 'Todas', color: '#ffffff' }, ...state.cuentas];
+      const html = pills.map(c => {
+        const active = state.selectedAccount === c.id;
+        return `
+          <button onclick="setAccountFilter('${esc(c.id)}')"
+            class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'btn-white-pill' : 'glass-pill text-white/70 hover:text-white'}">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${active ? '#18181b' : esc(c.color)}"></span>
+            ${esc(c.nombre)}
+          </button>`;
+      }).join('');
+      document.getElementById('account-filters').innerHTML = html;
+      document.getElementById('cola-filters').innerHTML = html;
+    }
+
+    function renderStock() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.productos.filter(p => {
+        const matchAcc = state.selectedAccount === 'all' || p.cuenta_id === state.selectedAccount;
+        const matchQ = !q || `${p.nombre} ${p.talla} ${p.notas || ''}`.toLowerCase().includes(q);
+        return matchAcc && matchQ;
+      });
+
+      const grid = document.getElementById('stock-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-12 text-center space-y-3">
+            <p class="text-sm text-white/60">No hay productos en esta vista.</p>
+            <button onclick="openProductModal()" class="btn-white-pill rounded-full px-5 py-2 text-xs font-bold">+ Añadir producto</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const c = getCuenta(p.cuenta_id);
+        const glow = getGlowClass(p.cuenta_id, p.stock);
+        const margenSalida = Number(p.precio_salida) - Number(p.coste);
+        const margenMin = Number(p.precio_minimo) - Number(p.coste);
+        const agotado = Number(p.stock) <= 0;
+        const ringPct = Math.min(100, Math.max(8, Number(p.stock) * 10));
+        const dashOffset = 188.5 - (188.5 * ringPct / 100);
+
+        return `
+          <article class="glass-card glass-card-hover ${glow} rounded-[26px] p-4 flex flex-col justify-between gap-4 ${agotado ? 'opacity-65' : ''}">
+            <!-- Cabecera visual: Foto o medidor circular brillante -->
+            <div onclick="openProductModal('${p.id}')" class="cursor-pointer relative h-48 rounded-2xl overflow-hidden bg-black/30 border border-white/10 flex items-center justify-center group">
+              ${p.foto_principal
+                ? `<img src="${esc(p.foto_principal)}" alt="${esc(p.nombre)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+                   <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20"></div>`
+                : `<div class="flex flex-col items-center justify-center">
+                     <svg class="w-20 h-20 -rotate-90" viewBox="0 0 72 72">
+                       <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5"/>
+                       <circle cx="36" cy="36" r="30" fill="none" stroke="${esc(c.color)}" stroke-width="5" stroke-linecap="round"
+                         stroke-dasharray="188.5" stroke-dashoffset="${dashOffset}" style="filter:drop-shadow(0 0 8px ${esc(c.color)})"/>
+                     </svg>
+                     <span class="absolute text-xl font-extrabold text-white">${p.stock}</span>
+                     <span class="text-[10px] text-white/45 mt-1">Toca para subir foto</span>
+                   </div>`
+              }
+
+              <!-- Badge cuenta -->
+              <span class="absolute top-3 left-3 glass-dock rounded-full px-2.5 py-1 text-[10px] font-semibold text-white flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${esc(c.color)}; box-shadow:0 0 8px ${esc(c.color)}"></span>
+                ${esc(c.nombre.replace('Móvil ', 'M'))}
+              </span>
+
+              <!-- Badge stock -->
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${agotado ? 'bg-rose-500 text-white' : 'bg-white text-zinc-950'}">
+                ${p.stock} ${p.stock === 1 ? 'ud' : 'uds'}
+              </span>
+            </div>
+
+            <!-- Título y precios -->
+            <div class="space-y-3">
+              <div>
+                <h3 class="text-base font-bold text-white leading-snug">${esc(p.nombre)}</h3>
+                <p class="text-xs text-white/55 mt-0.5">Talla / Medida: <span class="text-white/90 font-medium">${esc(p.talla || 'Única')}</span></p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 bg-black/30 border border-white/10 rounded-2xl p-2.5 text-center">
+                <div>
+                  <p class="text-[10px] text-white/45 font-medium">Coste</p>
+                  <p class="text-sm font-bold text-amber-300 mt-0.5">${eur(p.coste)}</p>
+                </div>
+                <div class="border-x border-white/10">
+                  <p class="text-[10px] text-white/45 font-medium">Salida</p>
+                  <p class="text-sm font-bold text-emerald-300 mt-0.5">${eur(p.precio_salida)}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-white/45 font-medium">Mínimo</p>
+                  <p class="text-sm font-bold text-sky-300 mt-0.5">${eur(p.precio_minimo)}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] text-white/55 px-1">
+                <span>Margen limpio</span>
+                <span class="font-bold text-emerald-300">+${eur(margenSalida)} <span class="text-white/45 font-normal">(mín +${eur(margenMin)})</span></span>
+              </div>
+
+              ${p.notas ? `<p class="text-[11px] text-white/60 bg-white/5 border border-white/8 rounded-xl px-3 py-1.5 line-clamp-2">${esc(p.notas)}</p>` : ''}
+            </div>
+
+            <!-- Acciones inferiores con botón circular blanco característico -->
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="openSellModal('${p.id}')" ${agotado ? 'disabled' : ''}
+                class="flex-1 py-2 rounded-full text-xs font-bold transition flex items-center justify-center gap-1.5 ${agotado ? 'bg-white/5 text-white/30 cursor-not-allowed' : 'glass-pill hover:bg-emerald-500/25 hover:border-emerald-400/40 text-emerald-300'}">
+                <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Vendido
+              </button>
+              <button onclick="openScheduleModal('${p.id}')"
+                class="flex-1 py-2 rounded-full text-xs font-bold glass-pill hover:bg-purple-500/25 hover:border-purple-400/40 text-purple-200 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Programar
+              </button>
+              <button onclick="openProductModal('${p.id}')" title="Editar ficha"
+                class="btn-white-pill w-9 h-9 rounded-full flex items-center justify-center shrink-0">
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderCola() {
+      const box = document.getElementById('cola-list');
+      const filtered = state.publicaciones.filter(pub => state.selectedAccount === 'all' || pub.cuenta_id === state.selectedAccount);
+
+      if (!filtered.length) {
+        box.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-12 text-center space-y-2">
+            <p class="text-sm text-white/65 font-semibold">La Cola IA está vacía</p>
+            <p class="text-xs text-white/45">Entra en Stock y pulsa "Programar" en cualquier prenda.</p>
+          </div>`;
+        return;
+      }
+
+      const statusBadge = {
+        'Pendiente IA': 'bg-amber-400/15 text-amber-300 border-amber-400/30',
+        'Listo': 'bg-sky-400/15 text-sky-300 border-sky-400/30',
+        'Enviado': 'bg-purple-400/15 text-purple-300 border-purple-400/30',
+        'Publicado': 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
+      };
+
+      box.innerHTML = filtered.map(pub => {
+        const c = getCuenta(pub.cuenta_id);
+        const prod = pub.productos || { nombre: 'Producto eliminado', talla: '' };
+        return `
+          <div class="glass-card glass-card-hover rounded-3xl p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusBadge[pub.estado] || 'glass-pill text-white/70'}">${esc(pub.estado)}</span>
+                  <span class="text-[11px] text-white/55">${esc(pub.fecha_programada)} · ${esc(c.hora_pico)}</span>
+                </div>
+                <h3 class="text-sm font-bold text-white mt-2">${esc(prod.nombre)} <span class="text-white/50 font-normal">(${esc(prod.talla || 'Única')})</span></h3>
+                <p class="text-xs mt-0.5 font-semibold" style="color:${esc(c.color)}">${esc(c.nombre)}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${pub.estado !== 'Publicado' ? `<button onclick="markPublished('${pub.id}')" class="btn-white-pill px-3 py-1.5 rounded-full text-[11px] font-bold">✓ Subido</button>` : ''}
+                <button onclick="deletePub('${pub.id}')" class="w-8 h-8 rounded-full glass-pill hover:bg-rose-500/20 text-white/60 hover:text-rose-300 flex items-center justify-center">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            ${pub.titulo_ia || pub.descripcion_ia ? `
+              <div class="bg-black/30 border border-white/10 rounded-2xl p-3.5 space-y-2.5 text-xs">
+                ${pub.titulo_ia ? `
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="font-bold text-white">${esc(pub.titulo_ia)}</p>
+                    <button onclick="copyPubField('${pub.id}', 'titulo_ia')" class="glass-pill hover:bg-white/15 px-2.5 py-1 rounded-full text-[10px] font-semibold">Copiar</button>
+                  </div>` : ''}
+                ${pub.descripcion_ia ? `
+                  <div class="flex items-start justify-between gap-2 pt-2 border-t border-white/10">
+                    <p class="text-white/75 whitespace-pre-line">${esc(pub.descripcion_ia)}</p>
+                    <button onclick="copyPubField('${pub.id}', 'descripcion_ia')" class="glass-pill hover:bg-white/15 px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0">Copiar</button>
+                  </div>` : ''}
+              </div>
+            ` : `<p class="text-xs text-white/45 italic">Esperando a que Make + Gemini generen el título y descripción únicos (Fase 2)...</p>`}
+          </div>`;
+      }).join('');
+    }
+
+    function renderVentas() {
+      const total = state.ventas.reduce((a, v) => a + Number(v.beneficio || 0), 0);
+      const count = state.ventas.length;
+      const avg = count ? total / count : 0;
+
+      document.getElementById('ventas-total-kpi').textContent = eur(total);
+      document.getElementById('ventas-count-kpi').textContent = count;
+      document.getElementById('ventas-avg-kpi').textContent = eur(avg);
+
+      // Gráfica de barras moradas luminosas
+      const barsBox = document.getElementById('ventas-bars');
+      const recent = [...state.ventas].slice(0, 10).reverse();
+      if (!recent.length) {
+        barsBox.innerHTML = Array.from({ length: 8 }, (_, i) => `
+          <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+            <div class="w-full rounded-t-xl bg-white/8 border border-white/10" style="height:${20 + (i % 4) * 14}%"></div>
+            <span class="text-[10px] text-white/30">—</span>
+          </div>`).join('');
+      } else {
+        const maxVal = Math.max(...recent.map(v => Math.max(1, Number(v.beneficio || 0))), 10);
+        barsBox.innerHTML = recent.map(v => {
+          const val = Math.max(0, Number(v.beneficio || 0));
+          const h = Math.max(12, Math.round((val / maxVal) * 100));
+          const label = new Date(v.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
+          return `
+            <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group" title="${esc(v.nombre_producto)}: +${eur(val)}">
+              <span class="text-[10px] font-bold text-purple-200 opacity-75 group-hover:opacity-100">${eur(val)}</span>
+              <div class="w-full rounded-t-xl bg-gradient-to-t from-indigo-600/85 to-purple-400/95 border border-purple-300/30 shadow-[0_0_20px_rgba(139,92,246,0.35)] transition-all duration-500" style="height:${h}%"></div>
+              <span class="text-[10px] text-white/45">${label}</span>
+            </div>`;
+        }).join('');
+      }
+
+      // Curva verde acumulada
+      renderLineSVG('ventas-line-svg', getCumulativeSalesSeries(), 360, 140, '#34d399', 'ventasGrad');
+
+      // Lista historial
+      const list = document.getElementById('ventas-list');
+      if (!state.ventas.length) {
+        list.innerHTML = `<p class="text-xs text-white/45 text-center py-6">Aún no has registrado ventas. Cuando cierres una, aparecerá aquí y encenderá tus gráficas.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.ventas.map(v => {
+        const c = getCuenta(v.cuenta_id);
+        const fecha = new Date(v.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+        return `
+          <div class="glass-pill rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(c.color)}"></span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-white truncate">${esc(v.nombre_producto)}</p>
+                <p class="text-[11px] text-white/50">${fecha} · ${esc(c.nombre)} · Venta ${eur(v.precio_venta)} (Coste ${eur(v.coste)})</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-sm font-extrabold text-emerald-300">+${eur(v.beneficio)}</span>
+              <button onclick="deleteVenta('${v.id}')" class="text-white/40 hover:text-rose-400 transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function getCumulativeSalesSeries() {
+      if (!state.ventas.length) return [0, 0, 0, 0];
+      const asc = [...state.ventas].reverse();
+      let sum = 0;
+      const pts = [0];
+      asc.forEach(v => { sum += Number(v.beneficio || 0); pts.push(sum); });
+      return pts;
+    }
+
+    function renderLineSVG(svgId, series, w, h, strokeColor, gradId) {
+      const svg = document.getElementById(svgId);
+      const padY = 12;
+      const max = Math.max(...series, 10);
+      const stepX = w / Math.max(1, series.length - 1);
+      const coords = series.map((val, i) => [
+        +(i * stepX).toFixed(1),
+        +(h - padY - ((val / max) * (h - padY * 2))).toFixed(1)
+      ]);
+      const d = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+      const area = `${d} L ${w} ${h} L 0 ${h} Z`;
+      const last = coords[coords.length - 1];
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="${area}" fill="url(#${gradId})"/>
+        <path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 8px ${strokeColor})"/>
+        <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#ffffff" stroke="${strokeColor}" stroke-width="2.5"/>
+      `;
+    }
+
+    // ====================================================
+    // 5. NAVEGACIÓN Y FILTROS
+    // ====================================================
+    function setTab(tab) {
+      state.activeTab = tab;
+      updateTabUI();
+    }
+
+    function updateTabUI() {
+      const tabs = ['overview', 'stock', 'cola', 'ventas'];
+      tabs.forEach(t => {
+        const active = state.activeTab === t;
+        document.getElementById(`view-${t}`).classList.toggle('hidden', !active);
+
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) nav.className = `nav-pill px-4 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'glass-pill-active' : 'text-white/60 hover:text-white'}`;
+
+        const dock = document.getElementById(`dock-${t}`);
+        if (dock) dock.className = `dock-btn relative w-10 h-10 rounded-full flex items-center justify-center transition ${active ? 'bg-white/20 text-white border border-white/25' : 'text-white/55 hover:text-white hover:bg-white/10'}`;
+
+        const mob = document.getElementById(`mob-${t}`);
+        if (mob) mob.className = `mob-btn relative px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${active ? 'bg-white/20 text-white' : 'text-white/55'}`;
+      });
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      document.getElementById('global-search').value = val;
+      document.getElementById('mobile-search').value = val;
+      if (val.trim() && state.activeTab !== 'stock') setTab('stock');
+      renderStock();
+      lucide.createIcons();
+    }
+
+    function setAccountFilter(id) {
+      state.selectedAccount = id;
+      renderFilters();
+      renderStock();
+      renderCola();
+      lucide.createIcons();
+    }
+
+    function jumpToAccount(id) {
+      state.selectedAccount = id;
+      setTab('stock');
+      renderFilters();
+      renderStock();
+      lucide.createIcons();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ====================================================
+    // 6. ACCIONES CRUD CON SUPABASE
+    // ====================================================
+    function previewPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      document.getElementById('prod-photo-preview').innerHTML = `<img src="${url}" class="w-full h-full object-cover" />`;
+    }
+
+    function openProductModal(id = null) {
+      document.getElementById('form-product').reset();
+      document.getElementById('prod-id').value = id || '';
+      state.editingPhotoUrl = null;
+
+      if (id) {
+        const p = state.productos.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('modal-product-title').textContent = 'Editar producto';
+        document.getElementById('prod-nombre').value = p.nombre;
+        document.getElementById('prod-talla').value = p.talla || '';
+        document.getElementById('prod-cuenta').value = p.cuenta_id || 'principal';
+        document.getElementById('prod-stock').value = p.stock;
+        document.getElementById('prod-coste').value = p.coste;
+        document.getElementById('prod-salida').value = p.precio_salida;
+        document.getElementById('prod-minimo').value = p.precio_minimo;
+        document.getElementById('prod-notas').value = p.notas || '';
+        state.editingPhotoUrl = p.foto_principal;
+        document.getElementById('prod-photo-preview').innerHTML = p.foto_principal
+          ? `<img src="${esc(p.foto_principal)}" class="w-full h-full object-cover" />`
+          : `<i data-lucide="camera" class="w-6 h-6"></i>`;
+        document.getElementById('btn-delete-prod').classList.remove('hidden');
+      } else {
+        document.getElementById('modal-product-title').textContent = 'Nuevo producto';
+        document.getElementById('prod-photo-preview').innerHTML = `<i data-lucide="camera" class="w-6 h-6"></i>`;
+        document.getElementById('btn-delete-prod').classList.add('hidden');
+      }
+      document.getElementById('modal-product').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-prod');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        let fotoUrl = state.editingPhotoUrl;
+        const file = document.getElementById('prod-photo-file').files[0];
+
+        if (file) {
+          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+          const path = `prod-${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+          const { error: upErr } = await db.storage.from('fotos-stock').upload(path, file);
+          if (upErr) throw upErr;
+          fotoUrl = db.storage.from('fotos-stock').getPublicUrl(path).data.publicUrl;
+        }
+
+        const payload = {
+          nombre: document.getElementById('prod-nombre').value.trim(),
+          talla: document.getElementById('prod-talla').value.trim() || 'Única',
+          cuenta_id: document.getElementById('prod-cuenta').value,
+          stock: parseInt(document.getElementById('prod-stock').value, 10) || 0,
+          coste: parseFloat(document.getElementById('prod-coste').value) || 0,
+          precio_salida: parseFloat(document.getElementById('prod-salida').value) || 0,
+          precio_minimo: parseFloat(document.getElementById('prod-minimo').value) || 0,
+          notas: document.getElementById('prod-notas').value.trim(),
+          foto_principal: fotoUrl
+        };
+
+        const id = document.getElementById('prod-id').value;
+        const res = id
+          ? await db.from('productos').update(payload).eq('id', id)
+          : await db.from('productos').insert([payload]);
+
+        if (res.error) throw res.error;
+        closeModal('modal-product');
+        toast(id ? 'Producto actualizado' : 'Añadido a ARCHIVE 01');
+        await loadAll();
+      } catch (err) {
+        toast('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar producto';
+      }
+    }
+
+    async function deleteProduct() {
+      const id = document.getElementById('prod-id').value;
+      if (!id || !confirm('¿Seguro que quieres borrar este producto?')) return;
+      const { error } = await db.from('productos').delete().eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      closeModal('modal-product');
+      toast('Producto eliminado');
+      await loadAll();
+    }
+
+    function openQuickSell() {
+      const disponibles = state.productos.filter(p => Number(p.stock) > 0);
+      if (!disponibles.length) return toast('No hay stock disponible para vender');
+      openSellModal(disponibles[0].id);
+    }
+
+    function openSellModal(selectedId) {
+      const disponibles = state.productos.filter(p => Number(p.stock) > 0);
+      if (!disponibles.length) return toast('No queda stock disponible');
+      const sel = document.getElementById('sell-prod-select');
+      sel.innerHTML = disponibles.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} (${esc(p.talla || 'Única')}) · ${p.stock} uds</option>`).join('');
+      if (selectedId) sel.value = selectedId;
+      syncSellProductFields();
+      document.getElementById('modal-sell').classList.remove('hidden');
+    }
+
+    function syncSellProductFields() {
+      const id = document.getElementById('sell-prod-select').value;
+      const p = state.productos.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('sell-cuenta').value = p.cuenta_id || 'principal';
+      document.getElementById('sell-price').value = p.precio_salida;
+      document.getElementById('chip-salida').textContent = `Salida: ${eur(p.precio_salida)}`;
+      document.getElementById('chip-salida').onclick = () => { document.getElementById('sell-price').value = p.precio_salida; updateSellProfitPreview(); };
+      document.getElementById('chip-minimo').textContent = `Mínimo: ${eur(p.precio_minimo)}`;
+      document.getElementById('chip-minimo').onclick = () => { document.getElementById('sell-price').value = p.precio_minimo; updateSellProfitPreview(); };
+      updateSellProfitPreview();
+    }
+
+    function updateSellProfitPreview() {
+      const id = document.getElementById('sell-prod-select').value;
+      const p = state.productos.find(x => x.id === id);
+      if (!p) return;
+      const ben = (parseFloat(document.getElementById('sell-price').value) || 0) - Number(p.coste);
+      document.getElementById('sell-profit-preview').innerHTML =
+        `Beneficio limpio para la Hucha: <strong class="${ben >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${ben >= 0 ? '+' : ''}${eur(ben)}</strong>`;
+    }
+
+    async function confirmSale(e) {
+      e.preventDefault();
+      const id = document.getElementById('sell-prod-select').value;
+      const p = state.productos.find(x => x.id === id);
+      if (!p) return;
+
+      const precioVenta = parseFloat(document.getElementById('sell-price').value) || 0;
+      const cuentaId = document.getElementById('sell-cuenta').value;
+
+      const { error: vErr } = await db.from('ventas').insert([{
+        producto_id: p.id,
+        nombre_producto: p.nombre,
+        cuenta_id: cuentaId,
+        coste: p.coste,
+        precio_venta: precioVenta
+      }]);
+      if (vErr) return toast('Error venta: ' + vErr.message);
+
+      const { error: pErr } = await db.from('productos').update({ stock: Math.max(0, p.stock - 1) }).eq('id', p.id);
+      if (pErr) return toast('Error stock: ' + pErr.message);
+
+      closeModal('modal-sell');
+      toast(`¡Venta cerrada! +${eur(precioVenta - p.coste)} a la Hucha`);
+      await loadAll();
+    }
+
+    function openScheduleModal(id) {
+      const p = state.productos.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('sched-prod-id').value = p.id;
+      document.getElementById('sched-prod-name').textContent = `${p.nombre} (${p.talla || 'Única'})`;
+      document.getElementById('sched-cuenta').value = p.cuenta_id || 'principal';
+      document.getElementById('sched-fecha').value = new Date().toISOString().split('T')[0];
+      document.getElementById('modal-schedule').classList.remove('hidden');
+    }
+
+    async function confirmSchedule(e) {
+      e.preventDefault();
+      const { error } = await db.from('publicaciones').insert([{
+        producto_id: document.getElementById('sched-prod-id').value,
+        cuenta_id: document.getElementById('sched-cuenta').value,
+        fecha_programada: document.getElementById('sched-fecha').value,
+        estado: 'Pendiente IA'
+      }]);
+      if (error) return toast('Error: ' + error.message);
+      closeModal('modal-schedule');
+      toast('Añadido a la Cola IA');
+      await loadAll();
+      setTab('cola');
+    }
+
+    async function markPublished(id) {
+      const { error } = await db.from('publicaciones').update({ estado: 'Publicado' }).eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      toast('Marcado como publicado');
+      await loadAll();
+    }
+
+    async function deletePub(id) {
+      await db.from('publicaciones').delete().eq('id', id);
+      toast('Eliminado de la cola');
+      await loadAll();
+    }
+
+    async function deleteVenta(id) {
+      if (!confirm('¿Borrar esta venta del historial?')) return;
+      await db.from('ventas').delete().eq('id', id);
+      toast('Venta borrada');
+      await loadAll();
+    }
+
+    async function editMetaHucha() {
+      const nueva = prompt('¿Cuál es tu nueva meta para la Hucha (€)?', state.metaHucha);
+      if (!nueva || isNaN(Number(nueva))) return;
+      await db.from('configuracion').upsert({ clave: 'meta_hucha', valor: String(Number(nueva)) });
+      toast('Meta actualizada');
+      await loadAll();
+    }
+
+    function copyPubField(pubId, field) {
+      const pub = state.publicaciones.find(x => x.id === pubId);
+      if (!pub || !pub[field]) return;
+      navigator.clipboard.writeText(pub[field]);
+      toast('Copiado al portapapeles');
+    }
+
+    // Arrancamos
+    loadAll();
+  </script>
+</body>
+</html>
