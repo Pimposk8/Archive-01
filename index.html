@@ -101,6 +101,7 @@
     }
     .btn-white-pill:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn-white-pill:active { transform: scale(0.97); }
+    .btn-white-pill:disabled { opacity: 0.45; transform: none; cursor: not-allowed; }
 
     .glass-input {
       background: rgba(14, 12, 11, 0.55);
@@ -120,6 +121,9 @@
     .glow-amber   { background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.34), rgba(20, 18, 17, 0.65) 68%); }
     .glow-cyan    { background: radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.28), rgba(20, 18, 17, 0.68) 68%); }
     .glow-crimson { background: radial-gradient(circle at 75% 18%, rgba(225, 29, 72, 0.42), rgba(76, 18, 38, 0.34) 44%, rgba(20, 18, 17, 0.78) 85%); }
+
+    #auth-screen { background: rgba(10, 9, 8, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    body.locked > .max-w-\[1360px\], body.locked > nav.fixed.bottom-3\.5 { display: none !important; }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -201,6 +205,9 @@
           <button onclick="openProductModal()" class="btn-white-pill rounded-full px-3.5 sm:px-4 py-2 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Añadir</span>
+          </button>
+          <button id="btn-logout" onclick="signOutNow()" title="Cerrar sesión" class="glass-pill rounded-full w-8 h-8 hidden items-center justify-center text-white/60 hover:text-white">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       </header>
@@ -630,6 +637,31 @@
     </div>
   </div>
 
+  <!-- PANTALLA DE ACCESO (enlace mágico al correo) -->
+  <div id="auth-screen" class="fixed inset-0 z-[80] hidden items-center justify-center p-4">
+    <div class="glass-shell w-full max-w-sm rounded-[28px] p-7 space-y-5">
+      <div class="flex flex-col items-center text-center gap-2">
+        <div class="w-12 h-12 rounded-full bg-white text-zinc-950 font-black text-sm flex items-center justify-center tracking-tighter shadow-md">A01</div>
+        <h1 class="text-xl font-extrabold tracking-tight text-white">ARCHIVE <span class="text-white/50">01</span></h1>
+        <p class="text-xs text-white/60">Acceso privado · introduce tu correo y te enviamos un enlace para entrar.</p>
+      </div>
+
+      <form id="auth-form" onsubmit="sendMagicLink(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Tu correo</label>
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="tucorreo@ejemplo.com"
+            class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button id="auth-submit" type="submit" class="btn-white-pill w-full py-3 rounded-full font-bold text-xs">
+          Enviarme el enlace
+        </button>
+      </form>
+
+      <p id="auth-msg" class="text-xs text-center text-white/70 hidden"></p>
+      <p class="text-[10px] text-center text-white/35">Solo el correo autorizado puede entrar. El enlace caduca en unos minutos y sirve una sola vez.</p>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden glass-dock text-white text-xs font-semibold px-4 py-2.5 rounded-full max-w-[90vw] text-center"></div>
 
@@ -654,7 +686,8 @@
       selectedAccount: 'all',
       selectedType: 'stock', // 'stock' o 'relleno'
       searchQuery: '',
-      editingPhotoUrl: null
+      editingPhotoUrl: null,
+      session: null
     };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -688,6 +721,90 @@
     }
 
     // ====================================================
+    // 2.5 SESIÓN (enlace mágico al correo) Y GUARDADO SEGURO
+    // ====================================================
+    // Sin sesión no se puede escribir. La clave pública solo lee.
+    // Todo lo que guarda/borra/sube foto exige sesión iniciada.
+
+    function requireSession() {
+      if (state.session && state.session.user) return true;
+      toast('Inicia sesión para guardar cambios');
+      showAuth();
+      return false;
+    }
+
+    function showAuth(msg) {
+      document.body.classList.add('locked');
+      const el = document.getElementById('auth-screen');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      const m = document.getElementById('auth-msg');
+      if (msg) { m.textContent = msg; m.classList.remove('hidden'); }
+      else m.classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function hideAuth() {
+      document.body.classList.remove('locked');
+      const el = document.getElementById('auth-screen');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function setSignedInUI(on) {
+      const btn = document.getElementById('btn-logout');
+      if (btn) { btn.classList.toggle('hidden', !on); btn.classList.toggle('flex', on); }
+    }
+
+    async function sendMagicLink(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const btn = document.getElementById('auth-submit');
+      const msg = document.getElementById('auth-msg');
+      btn.disabled = true; btn.textContent = 'Enviando...';
+      msg.classList.add('hidden');
+      try {
+        const { error } = await db.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) throw error;
+        msg.textContent = '¡Enviado! Revisa tu correo (mira también spam) y pulsa el enlace. Puedes cerrar esta pestaña si quieres; el enlace abre la web en este navegador.';
+        msg.classList.remove('hidden');
+      } catch (err) {
+        msg.textContent = 'No se pudo enviar: ' + (err.message || 'revisa el correo');
+        msg.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Enviarme el enlace';
+      }
+    }
+
+    async function signOutNow() {
+      await db.auth.signOut();
+      state.session = null;
+      setSignedInUI(false);
+      showAuth('Sesión cerrada.');
+      setSync(false, 'Sin sesión');
+    }
+
+    let _lastAuthId = 'init';
+    function onAuthChange(session) {
+      state.session = session || null;
+      const on = !!state.session;
+      setSignedInUI(on);
+      const id = on ? state.session.user.id : null;
+      if (on) {
+        hideAuth();
+        setSync(true, 'Live · Supabase');
+        if (_lastAuthId !== id) loadAll();
+      } else {
+        showAuth();
+        setSync(false, 'Sin sesión');
+      }
+      _lastAuthId = id;
+    }
+
+    // ====================================================
     // 3. CARGA DESDE SUPABASE
     // ====================================================
     async function loadAll(notify = false) {
@@ -713,7 +830,7 @@
 
         populateAccountSelects();
         renderAll();
-        setSync(true, 'Live · Supabase');
+        setSync(!!state.session, state.session ? 'Live · Supabase' : 'Sin sesión');
         if (notify) toast('Datos sincronizados');
       } catch (err) {
         console.error(err);
@@ -1258,6 +1375,7 @@
 
     async function saveProduct(e) {
       e.preventDefault();
+      if (!requireSession()) return;
       const btn = document.getElementById('btn-save-prod');
       btn.disabled = true;
       btn.textContent = 'Guardando...';
@@ -1309,6 +1427,7 @@
     }
 
     async function deleteProduct() {
+      if (!requireSession()) return;
       const id = document.getElementById('prod-id').value;
       if (!id || !confirm('¿Seguro que quieres borrar este producto?')) return;
       const { error } = await db.from('productos').delete().eq('id', id);
@@ -1362,6 +1481,7 @@
 
     async function confirmSale(e) {
       e.preventDefault();
+      if (!requireSession()) return;
       const id = document.getElementById('sell-prod-select').value;
       const p = state.productos.find(x => x.id === id);
       if (!p) return;
@@ -1398,6 +1518,7 @@
 
     async function confirmSchedule(e) {
       e.preventDefault();
+      if (!requireSession()) return;
       const { error } = await db.from('publicaciones').insert([{
         producto_id: document.getElementById('sched-prod-id').value,
         cuenta_id: document.getElementById('sched-cuenta').value,
@@ -1412,6 +1533,7 @@
     }
 
     async function markPublished(id) {
+      if (!requireSession()) return;
       const { error } = await db.from('publicaciones').update({ estado: 'Publicado' }).eq('id', id);
       if (error) return toast('Error: ' + error.message);
       toast('Marcado como publicado');
@@ -1419,12 +1541,14 @@
     }
 
     async function deletePub(id) {
+      if (!requireSession()) return;
       await db.from('publicaciones').delete().eq('id', id);
       toast('Eliminado de la cola');
       await loadAll();
     }
 
     async function deleteVenta(id) {
+      if (!requireSession()) return;
       if (!confirm('¿Borrar esta venta del historial?')) return;
       await db.from('ventas').delete().eq('id', id);
       toast('Venta borrada');
@@ -1432,6 +1556,7 @@
     }
 
     async function editMetaHucha() {
+      if (!requireSession()) return;
       const nueva = prompt('¿Cuál es tu nueva meta para el total vendido (€)?', state.metaHucha);
       if (!nueva || isNaN(Number(nueva))) return;
       await db.from('configuracion').upsert({ clave: 'meta_hucha', valor: String(Number(nueva)) });
@@ -1446,7 +1571,9 @@
       toast('Copiado al portapapeles');
     }
 
-    loadAll();
+    // Arranque: primero se resuelve la sesión, luego se cargan los datos.
+    db.auth.onAuthStateChange((_event, session) => { setTimeout(() => onAuthChange(session), 0); });
+    db.auth.getSession().then(({ data }) => { onAuthChange(data.session); });
   </script>
 </body>
 </html>
