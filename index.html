@@ -646,6 +646,25 @@
         <p class="text-xs text-white/60">Acceso privado · introduce tu correo y te enviamos un enlace para entrar.</p>
       </div>
 
+      <div class="flex items-center gap-1 glass-pill rounded-full p-1">
+        <button type="button" id="auth-tab-pw" onclick="setAuthMode('pw')" class="flex-1 py-1.5 rounded-full text-[11px] font-bold transition">Entrar con contraseña</button>
+        <button type="button" id="auth-tab-link" onclick="setAuthMode('link')" class="flex-1 py-1.5 rounded-full text-[11px] font-bold transition">Enlace al correo</button>
+      </div>
+
+      <form id="auth-pw-form" onsubmit="signInPassword(event)" class="space-y-3 hidden">
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Tu correo</label>
+          <input id="auth-pw-email" type="email" required autocomplete="username" placeholder="tucorreo@ejemplo.com"
+            class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-white/60 mb-1">Tu contraseña</label>
+          <input id="auth-pw-pass" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button id="auth-pw-submit" type="submit" class="btn-white-pill w-full py-3 rounded-full font-bold text-xs">Entrar</button>
+      </form>
+
       <form id="auth-form" onsubmit="sendMagicLink(event)" class="space-y-3">
         <div>
           <label class="block text-[11px] font-semibold text-white/60 mb-1">Tu correo</label>
@@ -687,7 +706,8 @@
       selectedType: 'stock', // 'stock' o 'relleno'
       searchQuery: '',
       editingPhotoUrl: null,
-      session: null
+      session: null,
+      authMode: 'pw'
     };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -756,6 +776,39 @@
       if (btn) { btn.classList.toggle('hidden', !on); btn.classList.toggle('flex', on); }
     }
 
+    function setAuthMode(mode) {
+      const isPw = mode === 'pw';
+      document.getElementById('auth-pw-form').classList.toggle('hidden', !isPw);
+      document.getElementById('auth-form').classList.toggle('hidden', isPw);
+      const on = 'bg-white/20 text-white';
+      const off = 'text-white/55 hover:text-white';
+      document.getElementById('auth-tab-pw').className = `flex-1 py-1.5 rounded-full text-[11px] font-bold transition ${isPw ? on : off}`;
+      document.getElementById('auth-tab-link').className = `flex-1 py-1.5 rounded-full text-[11px] font-bold transition ${!isPw ? on : off}`;
+      const m = document.getElementById('auth-msg');
+      if (m) m.classList.add('hidden');
+      state.authMode = mode;
+    }
+
+    async function signInPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-pw-email').value.trim();
+      const password = document.getElementById('auth-pw-pass').value;
+      const btn = document.getElementById('auth-pw-submit');
+      const msg = document.getElementById('auth-msg');
+      btn.disabled = true; btn.textContent = 'Entrando...';
+      msg.classList.add('hidden');
+      try {
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        document.getElementById('auth-pw-pass').value = '';
+      } catch (err) {
+        msg.textContent = 'No se pudo entrar: ' + ((err && err.message) || 'correo o contraseña incorrectos');
+        msg.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
+    }
+
     async function sendMagicLink(e) {
       e.preventDefault();
       const email = document.getElementById('auth-email').value.trim();
@@ -772,7 +825,13 @@
         msg.textContent = '¡Enviado! Revisa tu correo (mira también spam) y pulsa el enlace. Puedes cerrar esta pestaña si quieres; el enlace abre la web en este navegador.';
         msg.classList.remove('hidden');
       } catch (err) {
-        msg.textContent = 'No se pudo enviar: ' + (err.message || 'revisa el correo');
+        const code = (err && (err.code || err.error_code)) || '';
+        const txt = String((err && err.message) || '');
+        if (code === 'over_email_send_rate_limit' || code === 'email_rate_limit_exceeded' || /rate limit/i.test(txt)) {
+          msg.textContent = 'Se han enviado demasiados correos seguidos desde Supabase (el límite gratuito es de 2 por hora). Espera una hora o, si tienes prisa, usa el enlace manual: Supabase → Authentication → Users → tu usuario → «Generate link» / «Magic link» y ábrelo en este navegador.';
+        } else {
+          msg.textContent = 'No se pudo enviar: ' + (txt || 'revisa el correo');
+        }
         msg.classList.remove('hidden');
       } finally {
         btn.disabled = false; btn.textContent = 'Enviarme el enlace';
@@ -1571,6 +1630,7 @@
       toast('Copiado al portapapeles');
     }
 
+    setAuthMode('pw');
     // Arranque: primero se resuelve la sesión, luego se cargan los datos.
     db.auth.onAuthStateChange((_event, session) => { setTimeout(() => onAuthChange(session), 0); });
     db.auth.getSession().then(({ data }) => { onAuthChange(data.session); });
