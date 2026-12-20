@@ -503,11 +503,13 @@
             <i data-lucide="camera" class="w-6 h-6"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <label class="block text-[11px] font-semibold text-white/60 mb-1.5">Foto principal (se sube a tu nube)</label>
-            <input type="file" id="prod-photo-file" accept="image/*" onchange="previewPhoto(event)"
+            <label class="block text-[11px] font-semibold text-white/60 mb-1.5">Fotos del producto (la 1ª es la principal; todas se suben a tu nube)</label>
+            <input type="file" id="prod-photo-file" accept="image/*" multiple onchange="previewPhoto(event)"
               class="block w-full text-xs text-white/60 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-white file:text-zinc-950 hover:file:opacity-90 cursor-pointer" />
           </div>
         </div>
+
+        <div id="prod-photo-gallery" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
 
         <div>
           <label class="block text-[11px] font-semibold text-white/60 mb-1">Nombre del producto</label>
@@ -706,6 +708,7 @@
       selectedType: 'stock', // 'stock' o 'relleno'
       searchQuery: '',
       editingPhotoUrl: null,
+      editingExtraPhotos: [],
       session: null,
       authMode: 'pw'
     };
@@ -872,7 +875,7 @@
           db.from('cuentas').select('*').order('id'),
           db.from('productos').select('*').order('created_at', { ascending: false }),
           db.from('ventas').select('*').order('created_at', { ascending: false }),
-          db.from('publicaciones').select('*, productos(nombre, talla, foto_principal, precio_salida)').order('fecha_programada', { ascending: true }),
+          db.from('publicaciones').select('*, productos(nombre, talla, foto_principal, fotos_extra, precio_salida)').order('fecha_programada', { ascending: true }),
           db.from('configuracion').select('*')
         ]);
 
@@ -1102,6 +1105,7 @@
               </span>
 
               ${tipo === 'relleno' ? `<span class="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/25 border border-cyan-300/40 text-cyan-200 backdrop-blur">Relleno</span>` : ''}
+              ${(() => { const n = 1 + (Array.isArray(p.fotos_extra) ? p.fotos_extra.length : 0); return p.foto_principal && n > 1 ? `<span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black/55 text-white backdrop-blur">${n} fotos</span>` : ''; })()}
             </div>
 
             <div class="space-y-3 min-w-0">
@@ -1188,6 +1192,8 @@
                 </div>
                 <h3 class="text-sm font-bold text-white mt-2 break-words">${esc(prod.nombre)} <span class="text-white/50 font-normal">(${esc(prod.talla || 'Única')})</span></h3>
                 <p class="text-xs mt-0.5 font-semibold truncate" style="color:${esc(c.color)}">${esc(c.nombre)}</p>
+                ${(() => { const fotos = [prod.foto_principal, ...(Array.isArray(prod.fotos_extra) ? prod.fotos_extra : [])].filter(Boolean); return fotos.length ? `<div class="flex gap-1.5 mt-2 overflow-x-auto no-scrollbar">${fotos.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener" class="relative shrink-0"><img src="${esc(u)}" class="w-12 h-12 rounded-lg object-cover border ${i === 0 ? 'border-white' : 'border-white/15'}" />${i === 0 ? '<span class="absolute bottom-0 left-0 right-0 text-[7px] font-bold bg-black/60 text-center">1ª</span>' : ''}</a>`).join('')}</div>` : ''; })()}
+                ${(() => { const fotos = [prod.foto_principal, ...(Array.isArray(prod.fotos_extra) ? prod.fotos_extra : [])].filter(Boolean); return fotos.length > 1 ? `<button onclick="copyPubField('${pub.id}', '__fotos')" class="mt-2 glass-pill hover:bg-white/15 px-2.5 py-1 rounded-full text-[10px] font-semibold">Copiar enlaces de las ${fotos.length} fotos</button>` : ''; })()}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${pub.estado !== 'Publicado' ? `<button onclick="markPublished('${pub.id}')" class="btn-white-pill px-3 py-1.5 rounded-full text-[11px] font-bold">✓ Subido</button>` : ''}
@@ -1392,16 +1398,31 @@
     }
 
     function previewPhoto(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const url = URL.createObjectURL(files[0]);
       document.getElementById('prod-photo-preview').innerHTML = `<img src="${url}" class="w-full h-full object-cover" />`;
+      document.getElementById('prod-photo-gallery').innerHTML = files.map((f, i) =>
+        `<div class="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border ${i === 0 ? 'border-white' : 'border-white/15'}">
+           <img src="${URL.createObjectURL(f)}" class="w-full h-full object-cover" />
+           ${i === 0 ? '<span class="absolute bottom-0 left-0 right-0 text-[8px] font-bold bg-black/60 text-center">PRINCIPAL</span>' : ''}
+         </div>`).join('');
+    }
+
+    function renderPhotoGallery(urls) {
+      document.getElementById('prod-photo-gallery').innerHTML = (urls || []).filter(Boolean).map((u, i) =>
+        `<div class="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border ${i === 0 ? 'border-white' : 'border-white/15'}">
+           <img src="${esc(u)}" class="w-full h-full object-cover" />
+           ${i === 0 ? '<span class="absolute bottom-0 left-0 right-0 text-[8px] font-bold bg-black/60 text-center">PRINCIPAL</span>' : ''}
+         </div>`).join('');
     }
 
     function openProductModal(id = null) {
       document.getElementById('form-product').reset();
       document.getElementById('prod-id').value = id || '';
       state.editingPhotoUrl = null;
+      state.editingExtraPhotos = [];
+      document.getElementById('prod-photo-gallery').innerHTML = '';
 
       if (id) {
         const p = state.productos.find(x => x.id === id);
@@ -1417,6 +1438,8 @@
         document.getElementById('prod-notas').value = p.notas || '';
         selectModalTipo(getTipo(p));
         state.editingPhotoUrl = p.foto_principal;
+        state.editingExtraPhotos = Array.isArray(p.fotos_extra) ? p.fotos_extra.slice() : [];
+        renderPhotoGallery([p.foto_principal, ...state.editingExtraPhotos]);
         document.getElementById('prod-photo-preview').innerHTML = p.foto_principal
           ? `<img src="${esc(p.foto_principal)}" class="w-full h-full object-cover" />`
           : `<i data-lucide="camera" class="w-6 h-6"></i>`;
@@ -1441,14 +1464,20 @@
 
       try {
         let fotoUrl = state.editingPhotoUrl;
-        const file = document.getElementById('prod-photo-file').files[0];
+        let extraUrls = state.editingExtraPhotos || [];
+        const files = Array.from(document.getElementById('prod-photo-file').files || []);
 
-        if (file) {
-          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-          const path = `prod-${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
-          const { error: upErr } = await db.storage.from('fotos-stock').upload(path, file);
-          if (upErr) throw upErr;
-          fotoUrl = db.storage.from('fotos-stock').getPublicUrl(path).data.publicUrl;
+        if (files.length) {
+          const uploaded = [];
+          for (const file of files) {
+            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+            const path = `prod-${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+            const { error: upErr } = await db.storage.from('fotos-stock').upload(path, file);
+            if (upErr) throw upErr;
+            uploaded.push(db.storage.from('fotos-stock').getPublicUrl(path).data.publicUrl);
+          }
+          fotoUrl = uploaded[0];
+          extraUrls = uploaded.slice(1);
         }
 
         const payload = {
@@ -1461,7 +1490,8 @@
           precio_salida: parseFloat(document.getElementById('prod-salida').value) || 0,
           precio_minimo: parseFloat(document.getElementById('prod-minimo').value) || 0,
           notas: document.getElementById('prod-notas').value.trim(),
-          foto_principal: fotoUrl
+          foto_principal: fotoUrl,
+          fotos_extra: extraUrls
         };
 
         const id = document.getElementById('prod-id').value;
@@ -1625,7 +1655,16 @@
 
     function copyPubField(pubId, field) {
       const pub = state.publicaciones.find(x => x.id === pubId);
-      if (!pub || !pub[field]) return;
+      if (!pub) return;
+      if (field === '__fotos') {
+        const pr = pub.productos || {};
+        const fotos = [pr.foto_principal, ...(Array.isArray(pr.fotos_extra) ? pr.fotos_extra : [])].filter(Boolean);
+        if (!fotos.length) return;
+        navigator.clipboard.writeText(fotos.join('\n'));
+        toast(fotos.length + ' enlaces copiados');
+        return;
+      }
+      if (!pub[field]) return;
       navigator.clipboard.writeText(pub[field]);
       toast('Copiado al portapapeles');
     }
