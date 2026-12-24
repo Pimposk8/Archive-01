@@ -730,8 +730,12 @@
       document.getElementById('sync-text').textContent = msg;
     }
 
+    // Hora única de publicación para todos los móviles (antes cada cuenta tenía su hora_pico)
+    const HORA_PUBLICACION = '19:30';
+    function horaPublicacion() { return HORA_PUBLICACION; }
+
     function getCuenta(id) {
-      return state.cuentas.find(c => c.id === id) || { id, nombre: id || 'Sin cuenta', color: '#a1a1aa', hora_pico: '20:00' };
+      return state.cuentas.find(c => c.id === id) || { id, nombre: id || 'Sin cuenta', color: '#a1a1aa', hora_pico: HORA_PUBLICACION };
     }
 
     function getGlowClass(cuentaId, stock, tipo) {
@@ -902,7 +906,7 @@
     }
 
     function populateAccountSelects() {
-      const opts = state.cuentas.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)} (${esc(c.hora_pico)})</option>`).join('');
+      const opts = state.cuentas.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)} (${esc(horaPublicacion())})</option>`).join('');
       ['prod-cuenta', 'sell-cuenta', 'sched-cuenta'].forEach(id => {
         document.getElementById(id).innerHTML = opts;
       });
@@ -981,7 +985,7 @@
               </div>
               <div class="min-w-0">
                 <p class="text-xs font-bold text-white truncate">${esc(c.nombre)}</p>
-                <p class="text-[11px] text-white/50 truncate">Pico ${esc(c.hora_pico)} · ${colaAcc} en cola</p>
+                <p class="text-[11px] text-white/50 truncate">Pico ${esc(horaPublicacion())} · ${colaAcc} en cola</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -1188,7 +1192,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusBadge[pub.estado] || 'glass-pill text-white/70'}">${esc(pub.estado)}</span>
                   ${isRelleno ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">Relleno</span>` : ''}
-                  <span class="text-[11px] text-white/55">${esc(pub.fecha_programada)} · ${esc(c.hora_pico)}</span>
+                  <span class="text-[11px] text-white/55">${esc(pub.fecha_programada)} · ${esc(horaPublicacion())}</span>
                 </div>
                 <h3 class="text-sm font-bold text-white mt-2 break-words">${esc(prod.nombre)} <span class="text-white/50 font-normal">(${esc(prod.talla || 'Única')})</span></h3>
                 <p class="text-xs mt-0.5 font-semibold truncate" style="color:${esc(c.color)}">${esc(c.nombre)}</p>
